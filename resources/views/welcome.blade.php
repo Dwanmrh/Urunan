@@ -27,8 +27,15 @@
                     <a href="#tanya-jawab" class="transition hover:text-zinc-950 dark:hover:text-white">{{ __('Tanya jawab') }}</a>
                 </nav>
 
-                <div class="flex items-center gap-2">
-                    <x-pilih-bahasa class="me-1 hidden sm:flex" />
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    {{-- Satu-satunya pilihan bahasa. Di HP cukup satu tombol yang langsung pindah ke bahasa lain. --}}
+                    <x-pilih-bahasa class="hidden sm:flex" />
+                    @php $bahasaLain = collect(config('urunan.bahasa'))->keys()->first(fn ($kode) => $kode !== app()->getLocale()); @endphp
+                    <a href="{{ route('bahasa.ganti', $bahasaLain) }}" lang="{{ $bahasaLain }}" title="{{ config('urunan.bahasa.'.$bahasaLain) }}"
+                       class="inline-flex size-9 items-center justify-center rounded-lg text-sm font-semibold text-zinc-600 transition hover:bg-zinc-100 sm:hidden dark:text-zinc-300 dark:hover:bg-white/10">
+                        {{ strtoupper($bahasaLain) }}
+                    </a>
+                    <x-tombol-tema class="me-1" />
                     @auth
                         <flux:button :href="route('dashboard')" variant="primary" size="sm">{{ __('Buka Udunan') }}</flux:button>
                     @else
@@ -263,7 +270,6 @@
         <footer class="border-t border-zinc-200/70 dark:border-white/5">
             <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm sm:flex-row sm:px-8">
                 <p>&copy; {{ now()->year }} {{ config('app.name') }}. {{ __('Patungan tanpa ribet') }}.</p>
-                <x-pilih-bahasa />
             </div>
         </footer>
 

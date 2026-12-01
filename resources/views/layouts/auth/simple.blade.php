@@ -14,7 +14,10 @@
         <div class="flex min-h-svh flex-col">
             <header class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
                 <x-app-logo href="{{ route('home') }}" />
-                <x-pilih-bahasa />
+                <div class="flex items-center gap-2">
+                    <x-pilih-bahasa />
+                    <x-tombol-tema />
+                </div>
             </header>
 
             <main class="flex flex-1 items-center justify-center px-5 py-8">
