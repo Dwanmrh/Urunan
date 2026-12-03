@@ -3,7 +3,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white dark:bg-zinc-800" data-header-aman>
+    <body class="min-h-screen bg-white dark:bg-zinc-800">
         @php($jumlahNotifikasiBaru = auth()->user()->unreadNotifications()->count())
 
         <flux:sidebar sticky collapsible class="max-lg:hidden! border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
@@ -56,7 +56,7 @@
         </flux:sidebar>
 
         {{-- Bar atas: di HP berisi logo, panduan, dan menu akun. Di laptop hanya menu akun di kanan atas, karena logo dan panduan sudah ada di sidebar. --}}
-        <flux:header class="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur-lg dark:border-zinc-700/80 dark:bg-zinc-800/90">
+        <flux:header class="sticky top-0 z-30 border-b border-zinc-200 bg-white pt-[env(safe-area-inset-top)] dark:border-zinc-700 dark:bg-zinc-800">
             <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2 lg:hidden" aria-label="Udunan">
                 <img src="/ikon/ikon-96.png" alt="" class="size-8 rounded-lg">
                 <span class="font-bold tracking-tight text-zinc-900 dark:text-white">Udunan</span>

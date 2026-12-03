@@ -181,35 +181,3 @@ select:focus[data-flux-control] {
 .tur-urunan .driver-popover-arrow-side-right {
     @apply border-r-white dark:border-r-zinc-800;
 }
-
-/*
- * Status bar saat Udunan dibuka dari layar utama HP (PWA).
- * Halaman tampil sampai ke belakang status bar, jadi area itu diberi pita warna:
- * mode gelap memakai warna latar halaman (menyatu), mode terang memakai indigo
- * supaya jam dan baterai yang berwarna putih tetap terbaca.
- */
-@media (display-mode: standalone) {
-    body::before {
-        content: '';
-        position: fixed;
-        inset-inline: 0;
-        top: 0;
-        z-index: 60;
-        height: env(safe-area-inset-top);
-        background: inherit;
-        pointer-events: none;
-    }
-
-    html:not(.dark) body::before {
-        background: var(--color-indigo-600);
-    }
-
-    /* Halaman tanpa header aplikasi (masuk, daftar, beranda tamu) digeser ke bawah status bar. */
-    body:not([data-header-aman]) {
-        padding-top: env(safe-area-inset-top);
-    }
-
-    body:not([data-header-aman]) header.sticky {
-        top: env(safe-area-inset-top);
-    }
-}
