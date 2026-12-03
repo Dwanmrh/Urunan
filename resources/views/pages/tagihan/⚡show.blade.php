@@ -658,9 +658,10 @@ new #[Title('Detail tagihan')] class extends Component {
                 </flux:subheading>
             </div>
 
-            <label class="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-zinc-300 px-4 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-zinc-700 dark:hover:bg-indigo-500/5">
+            {{-- Pratinjau dibuat di browser (URL.createObjectURL), bukan lewat tautan sementara Livewire. Tautan itu ditolak server produksi (401). --}}
+            <label x-data="{ pratinjau: null }" class="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-zinc-300 px-4 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-zinc-700 dark:hover:bg-indigo-500/5">
                 @if ($bukti && str_starts_with((string) $bukti->getMimeType(), 'image/'))
-                    <img src="{{ $bukti->temporaryUrl() }}" alt="{{ __('Pratinjau bukti transfer') }}" class="max-h-56 rounded-xl">
+                    <img x-bind:src="pratinjau" alt="{{ __('Pratinjau bukti transfer') }}" class="max-h-56 rounded-xl">
                     <span class="text-sm font-medium text-indigo-600 dark:text-indigo-300">{{ __('Ganti foto') }}</span>
                 @else
                     <span class="flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
@@ -669,7 +670,14 @@ new #[Title('Detail tagihan')] class extends Component {
                     <span class="font-medium text-zinc-900 dark:text-white">{{ __('Pilih foto bukti transfer') }}</span>
                     <span class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('JPG, PNG, atau WEBP, maksimal 4 MB') }}</span>
                 @endif
-                <input type="file" wire:model="bukti" accept="image/jpeg,image/png,image/webp" class="sr-only" aria-label="{{ __('Foto bukti transfer') }}">
+                <input
+                    type="file"
+                    wire:model="bukti"
+                    x-on:change="pratinjau = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="sr-only"
+                    aria-label="{{ __('Foto bukti transfer') }}"
+                >
             </label>
 
             <div wire:loading wire:target="bukti" class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
