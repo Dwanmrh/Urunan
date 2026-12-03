@@ -50,7 +50,7 @@
                     class="flex size-8 shrink-0 items-center justify-center rounded-full"
                     :class="{
                         'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400': toast.varian === 'success',
-                        'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400': toast.varian === 'warning',
+                        'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400': toast.varian === 'warning',
                         'bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400': toast.varian === 'danger',
                         'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300': ! ['success', 'warning', 'danger'].includes(toast.varian),
                     }"

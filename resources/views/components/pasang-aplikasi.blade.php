@@ -87,7 +87,7 @@
                         </li>
                     @endforeach
                 </ol>
-                <button type="button" x-on:click="panduan = false" class="mt-5 w-full rounded-xl bg-zinc-900 py-2.5 text-sm font-semibold text-white dark:bg-white dark:text-zinc-900">{{ __('Mengerti') }}</button>
+                <button type="button" x-on:click="panduan = false" class="mt-5 w-full rounded-xl bg-zinc-900 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-[0.98] dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">{{ __('Mengerti') }}</button>
             </div>
         </div>
     </template>

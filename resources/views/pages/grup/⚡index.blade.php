@@ -99,12 +99,12 @@ new #[Title('Grup patungan')] class extends Component {
     @if ($this->daftarGrup->isNotEmpty())
         <div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4" data-tur="ringkasan-grup">
             <div class="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-700/70 dark:bg-zinc-900">
-                <p class="flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400"><flux:icon.arrow-up-right variant="micro" class="text-red-500" />{{ __('Harus kamu bayar') }}</p>
-                <x-rupiah :jumlah="$this->ringkasan['harusBayar']" class="mt-2 block text-xl font-bold text-red-600 tabular-nums sm:text-2xl dark:text-red-400" />
+                <p class="flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400"><flux:icon.arrow-up-right variant="micro" class="text-red-600 dark:text-red-400" />{{ __('Harus kamu bayar') }}</p>
+                <x-rupiah :jumlah="$this->ringkasan['harusBayar']" class="mt-2 block text-xl font-bold text-red-700 tabular-nums sm:text-2xl dark:text-red-400" />
             </div>
             <div class="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-700/70 dark:bg-zinc-900">
-                <p class="flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400"><flux:icon.arrow-down-left variant="micro" class="text-emerald-500" />{{ __('Akan kamu terima') }}</p>
-                <x-rupiah :jumlah="$this->ringkasan['akanTerima']" class="mt-2 block text-xl font-bold text-emerald-600 tabular-nums sm:text-2xl dark:text-emerald-400" />
+                <p class="flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400"><flux:icon.arrow-down-left variant="micro" class="text-emerald-600 dark:text-emerald-400" />{{ __('Akan kamu terima') }}</p>
+                <x-rupiah :jumlah="$this->ringkasan['akanTerima']" class="mt-2 block text-xl font-bold text-emerald-700 tabular-nums sm:text-2xl dark:text-emerald-400" />
             </div>
         </div>
     @endif

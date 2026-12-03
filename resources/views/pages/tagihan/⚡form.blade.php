@@ -494,7 +494,7 @@ new #[Title('Tagihan')] class extends Component {
 
                             @if ($this->jadwalBerikutnya)
                                 <flux:text size="sm" class="flex items-center gap-1.5">
-                                    <flux:icon.arrow-path variant="micro" class="text-indigo-500" />
+                                    <flux:icon.arrow-path variant="micro" class="text-indigo-600 dark:text-indigo-300" />
                                     {{ __('Tagihan berikutnya: :tanggal', ['tanggal' => $this->jadwalBerikutnya]) }}
                                 </flux:text>
                             @endif

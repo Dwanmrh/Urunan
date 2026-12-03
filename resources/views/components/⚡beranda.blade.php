@@ -185,8 +185,8 @@ new class extends Component {
         @php($saldoBersih = $this->ringkasan['akanTerima'] - $this->ringkasan['harusBayar'])
         <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4" data-tur="ringkasan-saldo">
             @foreach ([
-                ['label' => __('Harus kamu bayar'), 'jumlah' => $this->ringkasan['harusBayar'], 'ikon' => 'arrow-up-right', 'warna' => 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400', 'teks' => 'text-red-600 dark:text-red-400', 'awalan' => ''],
-                ['label' => __('Akan kamu terima'), 'jumlah' => $this->ringkasan['akanTerima'], 'ikon' => 'arrow-down-left', 'warna' => 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', 'teks' => 'text-emerald-600 dark:text-emerald-400', 'awalan' => ''],
+                ['label' => __('Harus kamu bayar'), 'jumlah' => $this->ringkasan['harusBayar'], 'ikon' => 'arrow-up-right', 'warna' => 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400', 'teks' => 'text-red-700 dark:text-red-400', 'awalan' => ''],
+                ['label' => __('Akan kamu terima'), 'jumlah' => $this->ringkasan['akanTerima'], 'ikon' => 'arrow-down-left', 'warna' => 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400', 'teks' => 'text-emerald-700 dark:text-emerald-400', 'awalan' => ''],
                 ['label' => __('Saldo bersih'), 'jumlah' => $saldoBersih, 'ikon' => 'scale', 'warna' => 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300', 'teks' => 'text-zinc-900 dark:text-white', 'awalan' => $saldoBersih < 0 ? '−' : ($saldoBersih > 0 ? '+' : '')],
             ] as $urutan => $kartu)
                 <div @class(['rounded-2xl border border-zinc-200 bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-[muncul_0.5s_ease-out_both] sm:p-5 dark:border-zinc-700 dark:bg-zinc-900', 'col-span-2 sm:col-span-1' => $urutan === 2]) style="animation-delay: {{ 80 + $urutan * 80 }}ms">
@@ -268,7 +268,7 @@ new class extends Component {
                                                 <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">{{ __('Belum') }}</span>
                                             @endif
                                         </div>
-                                        <flux:icon.chevron-right variant="mini" class="size-4 shrink-0 text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-zinc-500" />
+                                        <flux:icon.chevron-right variant="mini" class="size-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-600 dark:text-zinc-500 dark:group-hover:text-zinc-300" />
                                     </a>
                                 </li>
                             @endforeach
@@ -286,7 +286,7 @@ new class extends Component {
                             <p class="text-sm font-semibold text-indigo-900 dark:text-white/90">{{ __('Isi rekening kamu') }}</p>
                             <p class="text-xs text-indigo-800 dark:text-indigo-200">{{ __('Biar teman nggak nanya "transfer ke mana?" lagi.') }}</p>
                         </div>
-                        <flux:icon.chevron-right variant="micro" class="shrink-0 text-indigo-400 transition group-hover:translate-x-0.5" />
+                        <flux:icon.chevron-right variant="micro" class="shrink-0 text-indigo-500 transition group-hover:translate-x-0.5 dark:text-indigo-400" />
                     </a>
                 @endif
 
@@ -305,9 +305,9 @@ new class extends Component {
                                     <div class="min-w-0 flex-1">
                                         <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">{{ $baris['anggota']->grup->nama }}</p>
                                         @if ($baris['saldo'] < 0)
-                                            <p class="text-xs text-red-600 dark:text-red-400">{{ __('Kamu utang :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['saldo'])]) }}</p>
+                                            <p class="text-xs font-medium text-red-700 dark:text-red-400">{{ __('Kamu utang :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['saldo'])]) }}</p>
                                         @elseif ($baris['saldo'] > 0)
-                                            <p class="text-xs text-emerald-600 dark:text-emerald-400">{{ __('Ditunggu :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['saldo'])]) }}</p>
+                                            <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400">{{ __('Ditunggu :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['saldo'])]) }}</p>
                                         @else
                                             <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('Semua lunas') }}</p>
                                         @endif

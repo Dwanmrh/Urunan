@@ -49,7 +49,7 @@
 
             <form method="POST" action="{{ route('logout') }}" class="grid">
                 @csrf
-                <flux:sidebar.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="cursor-pointer" data-test="logout-sidebar">
+                <flux:sidebar.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="cursor-pointer transition-colors hover:bg-red-50! hover:text-red-700! focus-visible:text-red-700! dark:hover:bg-red-500/15! dark:hover:text-red-300! dark:focus-visible:text-red-300!" data-test="logout-sidebar">
                     {{ __('Log out') }}
                 </flux:sidebar.item>
             </form>
@@ -75,7 +75,7 @@
                         <span class="block truncate text-sm font-semibold text-zinc-900 dark:text-white">{{ auth()->user()->name }}</span>
                         <span class="block truncate text-xs text-zinc-600 dark:text-zinc-400">{{ auth()->user()->email }}</span>
                     </span>
-                    <flux:icon.chevron-down variant="micro" class="hidden text-zinc-500 transition group-hover:text-zinc-900 lg:block dark:text-zinc-400 dark:group-hover:text-white" />
+                    <flux:icon.chevron-down variant="micro" class="hidden text-zinc-500 transition duration-200 group-hover:text-zinc-900 group-aria-expanded:rotate-180 in-data-open:rotate-180 lg:block dark:text-zinc-400 dark:group-hover:text-white" />
                 </button>
 
                 @include('partials.menu-profil')

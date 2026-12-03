@@ -78,7 +78,7 @@
                     <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
                         @foreach ([__('Bisa masuk dengan Google'), __('Teman tanpa akun tetap bisa dicatat'), __('Bahasa Indonesia & English')] as $poin)
                             <li class="flex items-center gap-2">
-                                <flux:icon.check-circle variant="mini" class="size-4 text-emerald-500" />
+                                <flux:icon.check-circle variant="mini" class="size-4 text-emerald-600 dark:text-emerald-400" />
                                 {{ $poin }}
                             </li>
                         @endforeach

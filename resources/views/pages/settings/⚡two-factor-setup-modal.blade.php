@@ -298,13 +298,13 @@ new class extends Component {
 
                                 <button
                                     @click="copy()"
-                                    class="px-3 transition-colors border-l cursor-pointer border-stone-200 dark:border-stone-600"
+                                    class="px-3 transition-colors border-l cursor-pointer border-stone-200 hover:bg-zinc-100 active:bg-zinc-200 dark:border-stone-600 dark:hover:bg-white/10"
                                 >
                                     <flux:icon.document-duplicate x-show="!copied" variant="outline"></flux:icon>
                                     <flux:icon.check
                                         x-show="copied"
                                         variant="solid"
-                                        class="text-green-500"
+                                        class="text-green-600 dark:text-green-400"
                                     ></flux:icon>
                                 </button>
                             @endempty

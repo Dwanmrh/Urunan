@@ -42,7 +42,7 @@
                         <span @class(['relative flex h-7 w-12 items-center justify-center rounded-full transition', 'bg-indigo-100 dark:bg-indigo-500/20' => $aktif])>
                             <flux:icon :icon="$item['ikon']" :variant="$aktif ? 'solid' : 'outline'" class="size-5" />
                             @if ($item['rute'] === 'notifikasi.index' && $jumlahNotifikasiBaru)
-                                <span class="absolute -top-0.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[0.6875rem] leading-4 font-bold text-white ring-2 ring-white dark:ring-zinc-900">{{ $jumlahNotifikasiBaru > 9 ? '9+' : $jumlahNotifikasiBaru }}</span>
+                                <span class="absolute -top-0.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[0.6875rem] leading-4 font-bold text-white ring-2 ring-white dark:ring-zinc-900">{{ $jumlahNotifikasiBaru > 9 ? '9+' : $jumlahNotifikasiBaru }}</span>
                             @endif
                         </span>
                         {{ $item['label'] }}

@@ -660,14 +660,14 @@ new #[Title('Detail grup')] class extends Component {
                                     <div class="min-w-0 flex-1">
                                         <p class="flex items-center gap-1.5 font-medium text-zinc-900 dark:text-white">
                                             @if ($tagihan->tagihan_rutin_id)
-                                                <flux:icon.arrow-path variant="micro" class="shrink-0 text-indigo-500" aria-label="{{ __('Tagihan rutin') }}" />
+                                                <flux:icon.arrow-path variant="micro" class="shrink-0 text-indigo-600 dark:text-indigo-300" aria-label="{{ __('Tagihan rutin') }}" />
                                             @endif
                                             <span class="truncate">{{ $tagihan->judul }}</span>
                                         </p>
                                         <p class="truncate text-sm text-zinc-600 dark:text-zinc-400">{{ __('Dibayar dulu oleh :nama', ['nama' => $tagihan->pembayar->nama]) }}</p>
                                     </div>
                                     <x-rupiah :jumlah="$tagihan->total" class="shrink-0 font-semibold text-zinc-900 tabular-nums dark:text-white" />
-                                    <flux:icon.chevron-right variant="micro" class="shrink-0 text-zinc-300 transition group-hover:translate-x-0.5 dark:text-zinc-600" />
+                                    <flux:icon.chevron-right variant="micro" class="shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 dark:text-zinc-500" />
                                 </a>
                             </li>
                         @endforeach
@@ -706,9 +706,9 @@ new #[Title('Detail grup')] class extends Component {
                                     @endif
                                 </p>
                                 @if ($baris['saldo'] < 0)
-                                    <p class="text-xs font-medium text-red-600 dark:text-red-400">{{ __('Utang :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['saldo'])]) }}</p>
+                                    <p class="text-xs font-medium text-red-700 dark:text-red-400">{{ __('Utang :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['saldo'])]) }}</p>
                                 @elseif ($baris['saldo'] > 0)
-                                    <p class="text-xs font-medium text-emerald-600 dark:text-emerald-400">{{ __('Menerima :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['saldo'])]) }}</p>
+                                    <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400">{{ __('Menerima :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['saldo'])]) }}</p>
                                 @else
                                     <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('Lunas') }} · {{ $baris['anggota']->user_id ? __('Punya akun') : __('Tanpa akun') }}</p>
                                 @endif

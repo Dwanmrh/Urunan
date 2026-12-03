@@ -180,7 +180,7 @@ new #[Title('Statistik')] class extends Component {
     <section class="grid gap-4 sm:grid-cols-3">
         @foreach ([
             ['label' => __('Pengunjung unik hari ini'), 'nilai' => $this->hariIni['pengunjung'], 'ikon' => 'eye', 'warna' => 'bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300'],
-            ['label' => __('Pengguna aktif hari ini'), 'nilai' => $this->hariIni['penggunaAktif'], 'ikon' => 'bolt', 'warna' => 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300'],
+            ['label' => __('Pengguna aktif hari ini'), 'nilai' => $this->hariIni['penggunaAktif'], 'ikon' => 'bolt', 'warna' => 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'],
             ['label' => __('Pendaftar baru hari ini'), 'nilai' => $this->hariIni['pendaftarBaru'], 'ikon' => 'user-plus', 'warna' => 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300'],
         ] as $urutan => $kartu)
             <div class="rounded-2xl border border-zinc-200 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-[muncul_0.4s_ease-out_both] dark:border-zinc-700/70 dark:bg-zinc-900" style="animation-delay: {{ 80 + $urutan * 70 }}ms">

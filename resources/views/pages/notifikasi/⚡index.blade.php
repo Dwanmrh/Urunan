@@ -127,7 +127,7 @@ new #[Title('Notifikasi')] class extends Component {
                 \App\Notifications\BuktiBayarMasuk::class => ['photo', 'bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300'],
                 \App\Notifications\PembayaranDikonfirmasi::class => ['check-badge', 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300'],
                 \App\Notifications\BuktiBayarDitolak::class => ['x-circle', 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300'],
-                \App\Notifications\PengingatBayar::class => ['bell-alert', 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300'],
+                \App\Notifications\PengingatBayar::class => ['bell-alert', 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'],
             ];
             $kelompok = $this->daftar->groupBy(fn ($notifikasi) => $notifikasi->created_at->isToday()
                 ? __('Hari ini')
