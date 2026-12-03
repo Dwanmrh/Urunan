@@ -15,8 +15,10 @@
         @foreach ($menuBawah as $item)
             @if ($item === null)
                 <li class="flex justify-center">
+                    {{-- x-data wajib: layout ini tidak punya konteks Alpine, tanpa ini klik tidak terbaca. --}}
                     <button
                         type="button"
+                        x-data
                         x-on:click="$flux.modal('catat-cepat').show()"
                         class="-mt-7 flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-600/40 ring-4 ring-white transition active:scale-95 dark:ring-zinc-900"
                         aria-label="{{ __('Catat tagihan') }}"

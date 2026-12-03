@@ -34,15 +34,16 @@
             <x-pilih-bahasa class="text-xs" />
         </div>
         <p class="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400">{{ __('Tampilan') }}</p>
-        <div class="grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900" role="radiogroup" aria-label="{{ __('Tampilan') }}">
+        {{-- x-data wajib: menu Flux bukan komponen Alpine, tanpa ini x-on/x-bind di bawah tidak aktif. --}}
+        <div x-data class="grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900" role="radiogroup" aria-label="{{ __('Tampilan') }}">
             @foreach (['light' => ['sun', __('Light')], 'dark' => ['moon', __('Dark')], 'system' => ['computer-desktop', __('Otomatis')]] as $mode => [$ikon, $label])
                 <button
                     type="button"
                     role="radio"
-                    x-on:click="$flux.appearance = '{{ $mode }}'"
+                    x-on:click.stop="$flux.appearance = '{{ $mode }}'"
                     x-bind:aria-checked="$flux.appearance === '{{ $mode }}'"
-                    x-bind:class="$flux.appearance === '{{ $mode }}' ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'"
-                    class="flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition"
+                    x-bind:class="$flux.appearance === '{{ $mode }}' ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' : 'text-zinc-600 dark:text-zinc-400'"
+                    class="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition hover:bg-white/70 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                     <flux:icon :icon="$ikon" variant="micro" />
                     {{ $label }}
