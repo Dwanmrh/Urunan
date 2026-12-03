@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Notifications\TagihanBaru;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -118,4 +119,67 @@ test('user bisa memutuskan Telegram', function () {
     Livewire::test('pages::settings.telegram')->call('putuskan');
 
     expect($user->fresh()->telegram_chat_id)->toBeNull();
+});
+
+test('dengarkan sekali mengingat pesan terakhir supaya tidak diproses ulang', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['telegram_token' => 'kodebenar123'])->save();
+
+    Http::fake([
+        'api.telegram.org/*getUpdates*' => Http::sequence()
+            ->push(['ok' => true, 'result' => [updateTelegram(7, 777, '/start kodebenar123')]])
+            ->push(['ok' => true, 'result' => []]),
+        'api.telegram.org/*' => Http::response(['ok' => true]),
+    ]);
+
+    $this->artisan('telegram:dengarkan --sekali')->assertSuccessful();
+    $this->artisan('telegram:dengarkan --sekali')->assertSuccessful();
+
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'getUpdates') && str_contains($request->url(), 'offset=8'));
+    Http::assertSentCount(3);
+});
+
+test('webhook dengan kode rahasia yang benar menghubungkan akun', function () {
+    config(['services.telegram.webhook_secret' => 'rahasia-webhook-uji']);
+    Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
+    $user = User::factory()->create();
+    $user->forceFill(['telegram_token' => 'kodebenar123'])->save();
+
+    $this->postJson(route('telegram.webhook'), updateTelegram(9, 999, '/start kodebenar123'), [
+        'X-Telegram-Bot-Api-Secret-Token' => 'rahasia-webhook-uji',
+    ])->assertNoContent();
+
+    expect($user->fresh()->telegram_chat_id)->toBe('999');
+});
+
+test('webhook menolak permintaan tanpa kode rahasia yang benar', function () {
+    config(['services.telegram.webhook_secret' => 'rahasia-webhook-uji']);
+    Http::fake();
+    $user = User::factory()->create();
+    $user->forceFill(['telegram_token' => 'kodebenar123'])->save();
+
+    $this->postJson(route('telegram.webhook'), updateTelegram(9, 999, '/start kodebenar123'), [
+        'X-Telegram-Bot-Api-Secret-Token' => 'salah',
+    ])->assertForbidden();
+
+    expect($user->fresh()->telegram_chat_id)->toBeNull();
+    Http::assertNothingSent();
+});
+
+test('webhook tidak tersedia kalau kode rahasia belum diatur', function () {
+    config(['services.telegram.webhook_secret' => null]);
+
+    $this->postJson(route('telegram.webhook'), updateTelegram(9, 999, '/start apa'))->assertNotFound();
+});
+
+test('perintah webhook mendaftarkan alamat https beserta kode rahasia', function () {
+    config(['services.telegram.webhook_secret' => 'rahasia-webhook-uji']);
+    URL::forceRootUrl('https://udunan.test');
+    Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => true])]);
+
+    $this->artisan('telegram:webhook')->assertSuccessful();
+
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'setWebhook')
+        && $request['url'] === 'https://udunan.test/telegram/webhook'
+        && $request['secret_token'] === 'rahasia-webhook-uji');
 });

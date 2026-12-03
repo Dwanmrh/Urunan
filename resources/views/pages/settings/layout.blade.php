@@ -10,7 +10,7 @@
 
 <div class="flex items-start gap-8 max-md:flex-col">
     <nav class="w-full md:w-56 md:shrink-0" aria-label="{{ __('Settings') }}">
-        <ul class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-col md:gap-1 md:px-0">
+        <ul data-gulir-aktif class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-col md:gap-1 md:px-0">
             @foreach ($menu as $item)
                 @php($aktif = request()->routeIs($item['rute']))
                 <li class="shrink-0">

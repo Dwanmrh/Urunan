@@ -114,7 +114,7 @@ new class extends Component {
         ['elemen' => '[data-tur=grup-kamu]', 'judul' => __('Grup kamu'), 'isi' => __('Ringkasan grup yang kamu ikuti beserta saldo kamu di tiap grup.')],
         ['elemen' => ['[data-tur=menu-grup]', '[data-tur=menu-grup-hp]'], 'judul' => __('Grup patungan'), 'isi' => __('Semua grup ada di menu ini. Buka grup untuk menambah anggota dan mencatat tagihan.'), 'sisi' => 'right'],
         ['elemen' => ['[data-tur=menu-notifikasi]', '[data-tur=menu-notifikasi-hp]'], 'judul' => __('Notifikasi'), 'isi' => __('Kabar tagihan baru, bukti bayar masuk, dan konfirmasi pembayaran muncul di sini.'), 'sisi' => 'right'],
-        ['elemen' => '[data-tur=pilih-bahasa]', 'judul' => __('Pilih bahasa'), 'isi' => __('Ganti tampilan ke Bahasa Indonesia atau English kapan saja.'), 'sisi' => 'right'],
+        ['elemen' => '[data-tur=menu-akun]', 'judul' => __('Bahasa dan tampilan'), 'isi' => __('Ganti bahasa (Indonesia atau English) dan tema terang atau gelap lewat menu akun di kanan atas.'), 'sisi' => 'bottom', 'rata' => 'end'],
         ['elemen' => ['[data-tur=tombol-panduan]', '[data-tur=tombol-panduan-hp]'], 'judul' => __('Butuh panduan lagi?'), 'isi' => __('Tekan tombol ini untuk mengulang panduan di halaman mana pun.'), 'sisi' => 'right'],
     ]" />
 

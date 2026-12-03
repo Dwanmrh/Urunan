@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(HeaderKeamanan::class);
 
+        // Telegram tidak punya token CSRF. Permintaannya dicek lewat kode rahasia webhook.
+        $middleware->validateCsrfTokens(except: ['telegram/webhook']);
+
         $middleware->web(append: [
             AturBahasa::class,
             CatatKunjungan::class,

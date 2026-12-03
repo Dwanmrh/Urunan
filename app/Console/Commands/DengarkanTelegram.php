@@ -6,6 +6,7 @@ use App\Actions\Telegram\KirimPesanTelegram;
 use App\Actions\Telegram\TanganiUpdateTelegram;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
 
 class DengarkanTelegram extends Command
 {
@@ -26,6 +27,13 @@ class DengarkanTelegram extends Command
     protected $description = 'Terima pesan bot Telegram lewat long polling, untuk pengembangan di lokal';
 
     /**
+     * Kunci cache untuk update_id berikutnya. Telegram baru menganggap pesan selesai
+     * kalau getUpdates dipanggil dengan offset yang lebih besar, jadi nilainya harus
+     * diingat antar-jalan. Tanpa ini, --sekali memproses ulang pesan yang sama.
+     */
+    public const KUNCI_OFFSET = 'telegram:offset';
+
+    /**
      * Execute the console command.
      */
     public function handle(): int
@@ -41,7 +49,7 @@ class DengarkanTelegram extends Command
         }
 
         $sekali = (bool) $this->option('sekali');
-        $offset = 0;
+        $offset = (int) Cache::get(self::KUNCI_OFFSET, 0);
 
         $this->info('Mendengarkan pesan bot Telegram. Tekan Ctrl+C untuk berhenti.');
 
@@ -79,6 +87,7 @@ class DengarkanTelegram extends Command
 
             foreach ($respons->json('result', []) as $update) {
                 $offset = $update['update_id'] + 1;
+                Cache::forever(self::KUNCI_OFFSET, $offset);
 
                 TanganiUpdateTelegram::tangani($update);
             }

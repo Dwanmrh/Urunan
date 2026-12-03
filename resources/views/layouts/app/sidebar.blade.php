@@ -47,27 +47,35 @@
                 </flux:sidebar.item>
             </flux:sidebar.nav>
 
-            <x-pilih-bahasa class="px-1 in-data-flux-sidebar-collapsed-desktop:hidden" data-tur="pilih-bahasa" />
-
-            <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
+            <form method="POST" action="{{ route('logout') }}" class="grid">
+                @csrf
+                <flux:sidebar.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="cursor-pointer" data-test="logout-sidebar">
+                    {{ __('Log out') }}
+                </flux:sidebar.item>
+            </form>
         </flux:sidebar>
 
-        <!-- Mobile User Menu -->
-        <flux:header class="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur-lg lg:hidden dark:border-zinc-700/80 dark:bg-zinc-800/90">
-            <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2" aria-label="Udunan">
+        {{-- Bar atas: di HP berisi logo, panduan, dan menu akun. Di laptop hanya menu akun di kanan atas, karena logo dan panduan sudah ada di sidebar. --}}
+        <flux:header class="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur-lg dark:border-zinc-700/80 dark:bg-zinc-800/90">
+            <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2 lg:hidden" aria-label="Udunan">
                 <img src="/ikon/ikon-96.png" alt="" class="size-8 rounded-lg">
                 <span class="font-bold tracking-tight text-zinc-900 dark:text-white">Udunan</span>
             </a>
 
             <flux:spacer />
 
-            <button type="button" x-on:click="mulaiTur({{ \Illuminate\Support\Js::from(__('Panduan belum tersedia di halaman ini.')) }})" class="inline-flex size-10 items-center justify-center rounded-xl text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-700" aria-label="{{ __('Panduan') }}" data-tur="tombol-panduan-hp">
+            <button type="button" x-on:click="mulaiTur({{ \Illuminate\Support\Js::from(__('Panduan belum tersedia di halaman ini.')) }})" class="inline-flex size-10 items-center justify-center rounded-xl text-zinc-700 hover:bg-zinc-100 lg:hidden dark:text-zinc-300 dark:hover:bg-zinc-700" aria-label="{{ __('Panduan') }}" data-tur="tombol-panduan-hp">
                 <flux:icon.question-mark-circle class="size-6" />
             </button>
 
             <flux:dropdown position="bottom" align="end">
-                <button type="button" class="rounded-full p-0.5 transition hover:ring-2 hover:ring-indigo-500/40" aria-label="{{ __('Menu akun') }}" data-test="menu-akun-hp">
+                <button type="button" class="group flex items-center gap-2.5 rounded-full p-0.5 transition hover:ring-2 hover:ring-indigo-500/40 lg:rounded-xl lg:py-1 lg:ps-1 lg:pe-2 lg:hover:bg-zinc-100 lg:hover:ring-0 dark:lg:hover:bg-white/5" aria-label="{{ __('Menu akun') }}" data-test="menu-akun-hp" data-tur="menu-akun">
                     <x-inisial :nama="auth()->user()->name" />
+                    <span class="hidden max-w-48 text-start lg:block">
+                        <span class="block truncate text-sm font-semibold text-zinc-900 dark:text-white">{{ auth()->user()->name }}</span>
+                        <span class="block truncate text-xs text-zinc-600 dark:text-zinc-400">{{ auth()->user()->email }}</span>
+                    </span>
+                    <flux:icon.chevron-down variant="micro" class="hidden text-zinc-500 transition group-hover:text-zinc-900 lg:block dark:text-zinc-400 dark:group-hover:text-white" />
                 </button>
 
                 @include('partials.menu-profil')

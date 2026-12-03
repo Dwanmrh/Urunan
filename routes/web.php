@@ -3,10 +3,12 @@
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\BuktiPembayaranController;
 use App\Http\Controllers\GantiBahasaController;
+use App\Http\Controllers\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 Route::get('bahasa/{bahasa}', GantiBahasaController::class)->name('bahasa.ganti');
+Route::post('telegram/webhook', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');
 
 Route::middleware('guest')->group(function () {
     Route::get('auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');

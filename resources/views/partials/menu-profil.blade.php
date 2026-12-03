@@ -1,4 +1,4 @@
-{{-- Isi menu profil: kartu akun, pintasan, pilihan tema, dan keluar. Dipakai di sidebar laptop dan header HP. --}}
+{{-- Isi menu akun di kanan atas: kartu akun, pintasan, bahasa, dan tema. Tombol keluar hanya tampil di HP; di laptop tombol keluar ada di bawah sidebar. --}}
 @php($pengguna = auth()->user())
 
 <flux:menu class="w-72 p-0!">
@@ -51,7 +51,7 @@
         </div>
     </div>
 
-    <div class="border-t border-zinc-100 p-1.5 dark:border-zinc-700">
+    <div class="border-t border-zinc-100 p-1.5 lg:hidden dark:border-zinc-700">
         <form method="POST" action="{{ route('logout') }}" class="w-full">
             @csrf
             <flux:menu.item

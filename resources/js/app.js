@@ -127,8 +127,31 @@ window.mulaiTur = (pesanKosong = '') => {
 document.addEventListener('livewire:navigate', () => turAktif?.destroy());
 
 document.addEventListener('livewire:navigated', () => {
+    tampilkanMenuAktif();
     setTimeout(() => jalankanTur(false), 500);
 });
+
+/*
+| Menu yang bisa digeser ke samping (misalnya tab Pengaturan di HP).
+|
+| Setiap pindah halaman, isi menu dimuat ulang dan posisi gesernya kembali ke
+| awal. Wadah yang diberi atribut data-gulir-aktif digeser otomatis supaya
+| menu yang sedang aktif berada di tengah dan tetap terlihat.
+*/
+function tampilkanMenuAktif() {
+    document.querySelectorAll('[data-gulir-aktif]').forEach((wadah) => {
+        const aktif = wadah.querySelector('[aria-current="page"]');
+
+        if (!aktif || wadah.scrollWidth <= wadah.clientWidth) {
+            return;
+        }
+
+        const kotakWadah = wadah.getBoundingClientRect();
+        const kotakAktif = aktif.getBoundingClientRect();
+
+        wadah.scrollLeft += kotakAktif.left + kotakAktif.width / 2 - (kotakWadah.left + kotakWadah.width / 2);
+    });
+}
 
 /*
 | Konfeti kecil saat pembayaran lunas. Dipicu dari Livewire dengan
