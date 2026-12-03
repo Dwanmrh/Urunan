@@ -17,7 +17,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Udunan">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+{{-- Halaman tampil sampai ke belakang status bar iPhone. Warnanya diatur di app.css (bagian "Status bar"). --}}
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 @fonts
 
