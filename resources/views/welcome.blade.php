@@ -270,6 +270,7 @@
         <footer class="border-t border-zinc-200/70 dark:border-white/5">
             <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm sm:flex-row sm:px-8">
                 <p>&copy; {{ now()->year }} {{ config('app.name') }}. {{ __('Patungan tanpa ribet') }}.</p>
+                <a href="{{ route('privasi') }}" class="font-medium underline-offset-4 transition hover:text-zinc-950 hover:underline dark:hover:text-white">{{ __('Kebijakan Privasi') }}</a>
             </div>
         </footer>
 

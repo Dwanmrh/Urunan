@@ -7,6 +7,7 @@ use App\Http\Controllers\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+Route::view('kebijakan-privasi', 'kebijakan-privasi')->name('privasi');
 Route::get('bahasa/{bahasa}', GantiBahasaController::class)->name('bahasa.ganti');
 Route::post('telegram/webhook', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');
 

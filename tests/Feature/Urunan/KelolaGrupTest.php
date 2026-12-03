@@ -7,7 +7,9 @@ use App\Models\Pembayaran;
 use App\Models\Tagihan;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 /**
@@ -155,4 +157,47 @@ test('pembuat grup bisa mengedit dan menghapus tagihan yang dibayar anggota lain
         ->assertRedirect(route('grup.show', $grup));
 
     expect(Tagihan::count())->toBe(0);
+});
+
+test('menghapus akun ikut menghapus grup buatannya, foto bukti, notifikasi, dan sesinya', function () {
+    Storage::fake('local');
+    ['userDwan' => $userDwan, 'userDeren' => $userDeren, 'grup' => $grup, 'deren' => $deren] = grupBuatanDwan();
+    $dwan = $grup->anggota()->where('user_id', $userDwan->id)->first();
+
+    $tagihan = Tagihan::catat($grup, [
+        'judul' => 'Villa',
+        'tanggal' => now()->toDateString(),
+        'dibayar_oleh' => $dwan->id,
+        'cara_bagi' => CaraBagi::Rata,
+        'total' => 300000,
+        'peserta' => $grup->anggota()->orderBy('id')->pluck('id')->all(),
+        'item' => [],
+    ]);
+    $path = UploadedFile::fake()->create('bukti.jpg', 100, 'image/jpeg')->store('bukti', 'local');
+    $pembayaran = $tagihan->kirimBukti($deren, $path, $userDeren);
+
+    $userDwan->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'uji',
+        'data' => ['pesan' => 'uji'],
+    ]);
+
+    $grupDeren = Grup::buatUntuk($userDeren, 'Kos');
+    $grupDeren->anggota()->create(['nama' => 'Dwan', 'user_id' => $userDwan->id]);
+
+    $this->actingAs($userDwan);
+
+    Livewire::test('pages::settings.delete-user-modal')
+        ->set('password', 'password')
+        ->call('deleteUser')
+        ->assertHasNoErrors();
+
+    expect($userDwan->fresh())->toBeNull();
+    expect(Grup::find($grup->id))->toBeNull();
+    expect(Pembayaran::count())->toBe(0);
+    Storage::disk('local')->assertMissing($pembayaran->bukti_path);
+    expect(DB::table('notifications')->where('notifiable_id', $userDwan->id)->count())->toBe(0);
+
+    expect($grupDeren->fresh())->not->toBeNull();
+    expect($grupDeren->anggota()->where('nama', 'Dwan')->value('user_id'))->toBeNull();
 });

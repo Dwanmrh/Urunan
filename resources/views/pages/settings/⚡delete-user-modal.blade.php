@@ -2,7 +2,9 @@
 
 use App\Concerns\PasswordValidationRules;
 use App\Livewire\Actions\Logout;
+use App\Models\Grup;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 new class extends Component {
@@ -19,7 +21,19 @@ new class extends Component {
             'password' => $this->currentPasswordRules(),
         ]);
 
-        tap(Auth::user(), $logout(...))->delete();
+        $user = Auth::user();
+        $logout();
+
+        // Grup buatan user ikut terhapus (FK cascade), jadi hapus lewat hapusSemua()
+        // agar foto bukti bayarnya juga terhapus dari disk, bukan tertinggal.
+        Grup::where('dibuat_oleh', $user->id)->get()->each->hapusSemua();
+
+        $user->notifications()->delete();
+        $user->delete();
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
 
         $this->redirect('/', navigate: true);
     }

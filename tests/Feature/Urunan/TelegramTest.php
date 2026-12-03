@@ -175,9 +175,10 @@ test('webhook tidak tersedia kalau kode rahasia belum diatur', function () {
 test('perintah webhook mendaftarkan alamat https beserta kode rahasia', function () {
     config(['services.telegram.webhook_secret' => 'rahasia-webhook-uji']);
     URL::forceRootUrl('https://udunan.test');
+    URL::forceScheme('https');
     Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => true])]);
 
-    $this->artisan('telegram:webhook')->assertSuccessful();
+    $this->artisan('telegram:webhook')->assertSuccessful()->run();
 
     Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'setWebhook')
         && $request['url'] === 'https://udunan.test/telegram/webhook'
