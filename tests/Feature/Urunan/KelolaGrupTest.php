@@ -131,6 +131,38 @@ test('pembuat grup bisa mengganti nama anggota tanpa akun saja', function () {
         ->assertForbidden();
 });
 
+test('dua anggota bernama sama dihitung terpisah, dan mengganti nama tidak mengubah saldo', function () {
+    ['userDwan' => $userDwan, 'grup' => $grup, 'raka' => $raka] = grupBuatanDwan();
+    $dwan = $grup->anggota()->where('user_id', $userDwan->id)->first();
+    $rakaLain = $grup->anggota()->create(['nama' => 'Raka']);
+
+    $tagihan = Tagihan::catat($grup, [
+        'judul' => 'Banner',
+        'tanggal' => now()->toDateString(),
+        'dibayar_oleh' => $dwan->id,
+        'cara_bagi' => CaraBagi::Rata,
+        'total' => 90000,
+        'peserta' => [$dwan->id, $raka->id, $rakaLain->id],
+        'item' => [],
+    ]);
+    $tagihan->tandaiLunas($raka, $userDwan);
+    $saldo = $grup->saldo();
+
+    expect($saldo[$raka->id])->toBe(0)->and($saldo[$rakaLain->id])->toBe(-30000);
+
+    $this->actingAs($userDwan);
+
+    Livewire::test('pages::grup.show', ['grup' => $grup])
+        ->call('ubahAnggota', $rakaLain->id)
+        ->set('namaAnggotaBaru', 'Rendy')
+        ->call('simpanAnggota')
+        ->assertHasNoErrors()
+        ->assertSee('Rendy');
+
+    expect($grup->saldo())->toBe($saldo);
+    expect($tagihan->pembayaran()->where('dari_anggota_id', $raka->id)->sum('jumlah'))->toEqual(30000);
+});
+
 test('pembuat grup bisa mengedit dan menghapus tagihan yang dibayar anggota lain, tapi tidak mengonfirmasinya', function () {
     ['userDwan' => $userDwan, 'grup' => $grup, 'deren' => $deren, 'raka' => $raka] = grupBuatanDwan();
 

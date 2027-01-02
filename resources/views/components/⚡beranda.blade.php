@@ -148,36 +148,65 @@ new class extends Component {
     <x-pasang-aplikasi />
 
     @if ($this->keanggotaan->isEmpty())
-        {{-- Belum punya grup --}}
-        <section class="rounded-3xl border border-dashed border-zinc-300 p-6 sm:p-10 dark:border-zinc-700" data-tur="mulai-patungan">
-            <div class="mx-auto max-w-2xl text-center">
-                <span class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
-                    <flux:icon.user-group class="size-7" />
-                </span>
-                <h2 class="mt-4 text-xl font-semibold text-zinc-900 dark:text-white">{{ __('Mulai patungan pertamamu') }}</h2>
-                <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                    {{ __('Buat grup untuk acara atau lingkaran pertemananmu, misalnya "Liburan Pangandaran" atau "Kos bulan ini", lalu catat tagihan dan bagikan link undangannya ke grup WhatsApp.') }}
-                </p>
+        {{-- Belum punya grup: pratinjau tampilan dulu, baru penjelasan --}}
+        <section class="grid gap-8 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12 dark:border-zinc-700 dark:bg-zinc-900" data-tur="mulai-patungan">
+            {{-- Pratinjau --}}
+            <div aria-hidden="true" class="relative order-first rounded-2xl bg-zinc-50 p-5 sm:p-6 lg:order-last dark:bg-zinc-950/60">
+                <div class="absolute -top-10 -right-10 size-40 rounded-full bg-indigo-500/15 blur-3xl"></div>
+
+                <div class="relative rounded-2xl bg-linear-to-br from-indigo-600 to-violet-600 p-4 text-white shadow-lg shadow-indigo-600/20">
+                    <div class="flex items-center gap-3">
+                        <span class="flex size-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25"><flux:icon.home class="size-5" /></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-semibold">{{ __('Kos bulan ini') }}</p>
+                            <p class="text-xs text-white/80">{{ __(':jumlah anggota', ['jumlah' => 4]) }}</p>
+                        </div>
+                        <div class="flex -space-x-2">
+                            @foreach (['S' => 'bg-pink-400', 'R' => 'bg-sky-400', 'D' => 'bg-amber-400'] as $huruf => $warna)
+                                <span class="flex size-7 items-center justify-center rounded-full text-xs font-semibold text-white ring-2 ring-indigo-600 {{ $warna }}">{{ $huruf }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative mt-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-800">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="font-semibold text-zinc-900 dark:text-white">{{ __('Listrik dan wifi') }}</span>
+                        <span class="font-bold text-zinc-900 tabular-nums dark:text-white">Rp 480.000</span>
+                    </div>
+                    <div class="mt-3 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-white/10"><div class="h-full w-1/2 rounded-full bg-emerald-500"></div></div>
+                    <div class="mt-3 flex flex-wrap gap-1.5">
+                        <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Salsa · {{ __('Lunas') }}</span>
+                        <span class="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">Raka · {{ __('Menunggu') }}</span>
+                        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">Dimas · {{ __('Belum') }}</span>
+                    </div>
+                </div>
             </div>
 
-            <ol class="mx-auto mt-8 grid max-w-3xl gap-3 sm:grid-cols-3">
-                @foreach ([
-                    ['ikon' => 'user-group', 'teks' => __('Buat grup')],
-                    ['ikon' => 'link', 'teks' => __('Ajak teman')],
-                    ['ikon' => 'receipt-percent', 'teks' => __('Catat tagihan')],
-                ] as $urutan => $langkah)
-                    <li class="flex items-center gap-3 rounded-2xl bg-zinc-50 p-4 dark:bg-white/5">
-                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm dark:bg-zinc-800 dark:text-indigo-300">
-                            <flux:icon :icon="$langkah['ikon']" class="size-5" />
-                        </span>
-                        <span class="text-sm font-medium text-zinc-800 dark:text-zinc-200">{{ $urutan + 1 }}. {{ $langkah['teks'] }}</span>
-                    </li>
-                @endforeach
-            </ol>
+            {{-- Penjelasan --}}
+            <div>
+                <h2 class="text-xl font-semibold text-zinc-900 sm:text-2xl dark:text-white">{{ __('Mulai patungan pertamamu') }}</h2>
+                <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Satu grup untuk satu acara atau lingkaran teman. Tagihan dibagi otomatis, status bayar terpantau.') }}</p>
 
-            <div class="mt-8 flex flex-col items-center gap-3">
-                <flux:button :href="route('grup.index')" variant="primary" icon="plus" wire:navigate>{{ __('Buat grup pertama') }}</flux:button>
-                <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('Kalau temanmu sudah mengirim link undangan, cukup buka link itu untuk bergabung.') }}</p>
+                <ol class="mt-6 space-y-3">
+                    @foreach ([
+                        ['ikon' => 'user-group', 'teks' => __('Buat grup')],
+                        ['ikon' => 'link', 'teks' => __('Ajak teman')],
+                        ['ikon' => 'receipt-percent', 'teks' => __('Catat tagihan')],
+                    ] as $urutan => $langkah)
+                        <li class="flex items-center gap-3">
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
+                                <flux:icon :icon="$langkah['ikon']" class="size-5" />
+                            </span>
+                            <span class="text-sm font-medium text-zinc-800 dark:text-zinc-200">{{ $urutan + 1 }}. {{ $langkah['teks'] }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+
+                <div class="mt-7 flex flex-col items-start gap-3">
+                    <flux:button :href="route('grup.index')" variant="primary" icon="plus" wire:navigate>{{ __('Buat grup pertama') }}</flux:button>
+                    <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('Kalau temanmu sudah mengirim link undangan, cukup buka link itu untuk bergabung.') }}</p>
+                </div>
             </div>
         </section>
     @else
@@ -281,7 +310,7 @@ new class extends Component {
                 {{-- Ajakan mengisi rekening --}}
                 @if (auth()->user()->infoBayar() === [])
                     <a href="{{ route('pembayaran.edit') }}" wire:navigate class="group flex items-center gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-indigo-500/30 dark:bg-indigo-500/10" data-test="ajakan-rekening">
-                        <span class="text-2xl" aria-hidden="true">💳</span>
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm dark:bg-indigo-500/15 dark:text-indigo-300"><flux:icon.credit-card class="size-5" /></span>
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-semibold text-indigo-900 dark:text-white/90">{{ __('Isi rekening kamu') }}</p>
                             <p class="text-xs text-indigo-800 dark:text-indigo-200">{{ __('Biar teman nggak nanya "transfer ke mana?" lagi.') }}</p>

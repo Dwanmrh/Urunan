@@ -252,12 +252,12 @@ new #[Title('Statistik')] class extends Component {
             <x-kartu :judul="__('Pemakaian fitur')" ikon="rocket-launch" padat>
                 <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
                     @foreach ([
-                        ['emoji' => '🔁', 'label' => __('Tagihan rutin aktif'), 'nilai' => $this->fitur['rutinAktif']],
-                        ['emoji' => '💳', 'label' => __('Pengguna isi rekening'), 'nilai' => $this->fitur['isiRekening']],
-                        ['emoji' => '🔥', 'label' => __('Grup aktif 7 hari'), 'nilai' => $this->fitur['grupAktif']],
+                        ['ikon' => 'arrow-path', 'label' => __('Tagihan rutin aktif'), 'nilai' => $this->fitur['rutinAktif']],
+                        ['ikon' => 'credit-card', 'label' => __('Pengguna isi rekening'), 'nilai' => $this->fitur['isiRekening']],
+                        ['ikon' => 'fire', 'label' => __('Grup aktif 7 hari'), 'nilai' => $this->fitur['grupAktif']],
                     ] as $baris)
                         <li class="flex items-center gap-3 px-5 py-3">
-                            <span class="text-xl" aria-hidden="true">{{ $baris['emoji'] }}</span>
+                            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><flux:icon :icon="$baris['ikon']" variant="mini" class="size-4" /></span>
                             <span class="min-w-0 flex-1 text-sm text-zinc-700 dark:text-zinc-300">{{ $baris['label'] }}</span>
                             <span class="font-bold text-zinc-900 tabular-nums dark:text-white">{{ $angka($baris['nilai']) }}</span>
                         </li>

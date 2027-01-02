@@ -475,7 +475,7 @@ new #[Title('Detail grup')] class extends Component {
                     <div class="mt-2 flex items-center gap-3">
                         <div class="flex -space-x-2">
                             @foreach ($this->anggotaDenganSaldo->take(5) as $baris)
-                                <x-inisial :nama="$baris['anggota']->nama" class="size-7 text-xs ring-2 ring-white/40" />
+                                <x-inisial :nama="$baris['anggota']->nama" class="size-7 text-xs ring-2 ring-white/40 dark:bg-zinc-900!" />
                             @endforeach
                         </div>
                         <p class="text-sm font-medium {{ $grup->warna->teksRedup() }}">{{ trans_choice(':jumlah anggota', $this->anggotaDenganSaldo->count(), ['jumlah' => $this->anggotaDenganSaldo->count()]) }}</p>
@@ -533,10 +533,12 @@ new #[Title('Detail grup')] class extends Component {
     {{-- Rapor grup --}}
     @if ($this->rapor !== [])
         <section class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="{{ __('Rapor grup') }}">
-            <ul class="flex gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+            @php($ikonLencana = ['bebas-utang' => ['trophy', 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300'], 'dompet-darurat' => ['banknotes', 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300'], 'gercep' => ['bolt', 'bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300'], 'ditunggu' => ['clock', 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300']])
+            <ul @class(['flex gap-3 sm:grid', 'sm:grid-cols-2' => count($this->rapor) > 1, 'lg:grid-cols-3' => count($this->rapor) === 3, 'lg:grid-cols-4' => count($this->rapor) === 4])>
                 @foreach ($this->rapor as $urutan => $lencana)
                     <li wire:key="lencana-{{ $lencana['kunci'] }}" class="flex w-64 shrink-0 items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-[muncul_0.4s_ease-out_both] sm:w-auto dark:border-zinc-700/70 dark:bg-zinc-900" style="animation-delay: {{ 100 + $urutan * 70 }}ms" data-test="lencana">
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-zinc-50 text-2xl dark:bg-white/5" aria-hidden="true">{{ $lencana['emoji'] }}</span>
+                        @php([$ikon, $warnaIkon] = $ikonLencana[$lencana['kunci']] ?? ['sparkles', 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300'])
+                        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl {{ $warnaIkon }}" aria-hidden="true"><flux:icon :icon="$ikon" class="size-5" /></span>
                         <div class="min-w-0">
                             <p class="text-xs font-semibold tracking-wide text-indigo-600 uppercase dark:text-indigo-300">{{ $lencana['judul'] }}</p>
                             <p class="truncate font-semibold text-zinc-900 dark:text-white">{{ $lencana['nama'] }}</p>
@@ -554,7 +556,7 @@ new #[Title('Detail grup')] class extends Component {
             <x-kartu :judul="__('Siapa bayar ke siapa')" ikon="arrows-right-left" padat data-tur="rencana-pelunasan">
                 @if ($this->rencanaPelunasan === [])
                     <div class="flex items-center gap-3 px-5 py-5">
-                        <span class="text-2xl" aria-hidden="true">✨</span>
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400"><flux:icon.check-badge variant="mini" class="size-5" /></span>
                         <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('Tidak ada yang perlu dibayar. Semua aman!') }}</p>
                     </div>
                 @else
@@ -644,7 +646,7 @@ new #[Title('Detail grup')] class extends Component {
 
                 @if ($this->daftarTagihan->isEmpty())
                     <div class="flex flex-col items-center px-5 py-10 text-center">
-                        <span class="text-4xl" aria-hidden="true">🧾</span>
+                        <span class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><flux:icon.receipt-percent class="size-6" /></span>
                         <p class="mt-3 font-medium text-zinc-900 dark:text-white">{{ __('Belum ada tagihan di grup ini.') }}</p>
                         <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Yang bayar duluan, catat di sini biar langsung dibagi.') }}</p>
                     </div>

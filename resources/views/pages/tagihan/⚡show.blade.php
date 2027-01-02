@@ -335,7 +335,7 @@ new #[Title('Detail tagihan')] class extends Component {
     }
 }; ?>
 
-<section class="w-full max-w-3xl space-y-6">
+<section class="w-full space-y-6">
     @php($statusSaya = $this->statusPelunasan->first(fn ($baris) => $baris['anggota']->id === $this->anggotaSaya?->id))
 
     <x-tur nama="detail-tagihan" :langkah="[
@@ -400,7 +400,7 @@ new #[Title('Detail tagihan')] class extends Component {
                     <x-rupiah :jumlah="$tagihan->total" class="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl" />
                 </div>
                 <div class="flex items-center gap-2 rounded-2xl px-3 py-2 ring-1 backdrop-blur {{ $grup->warna->kaca() }}">
-                    <x-inisial :nama="$tagihan->pembayar->nama" class="size-8 ring-2 ring-white/40" />
+                    <x-inisial :nama="$tagihan->pembayar->nama" class="size-8 ring-2 ring-white/40 dark:bg-zinc-900!" />
                     <div class="text-sm leading-tight">
                         <p class="{{ $grup->warna->teksRedup() }}">{{ __('Ditalangi') }}</p>
                         <p class="font-semibold">{{ $tagihan->pembayar->nama }}</p>
@@ -420,234 +420,244 @@ new #[Title('Detail tagihan')] class extends Component {
         </div>
     </section>
 
-    {{-- Bagian saya --}}
-    @if ($statusSaya && ! $statusSaya['pembayar'] && $statusSaya['sisa'] > 0)
-        <x-kartu class="border-indigo-200 ring-4 ring-indigo-500/5 dark:border-indigo-500/30" data-tur="kirim-bukti">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('Bagianmu') }}</p>
-                    <x-rupiah :jumlah="$statusSaya['sisa']" class="text-2xl font-bold text-zinc-900 tabular-nums dark:text-white" />
-                </div>
+    {{-- Di layar lebar: aksi untukmu di kanan, rincian di kiri. Di HP aksi tetap tampil lebih dulu. --}}
+    @php($adaSamping = ($statusSaya && ! $statusSaya['pembayar']) || ($this->bisaMengelola && $this->kemajuan['lunas'] < $this->kemajuan['total']))
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+        @if ($adaSamping)
+            <div class="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
+            {{-- Bagian saya --}}
+            @if ($statusSaya && ! $statusSaya['pembayar'] && $statusSaya['sisa'] > 0)
+                <x-kartu class="border-indigo-200 ring-4 ring-indigo-500/5 dark:border-indigo-500/30" data-tur="kirim-bukti">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('Bagianmu') }}</p>
+                            <x-rupiah :jumlah="$statusSaya['sisa']" class="text-2xl font-bold text-zinc-900 tabular-nums dark:text-white" />
+                        </div>
 
-                @if ($statusSaya['menunggu'])
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
-                            <span class="relative flex size-2"><span class="absolute inline-flex size-full rounded-full bg-sky-400 opacity-75 motion-safe:animate-ping"></span><span class="relative inline-flex size-2 rounded-full bg-sky-500"></span></span>
-                            {{ __('Menunggu konfirmasi :nama', ['nama' => $tagihan->pembayar->nama]) }}
-                        </span>
-                        <flux:button
-                            size="sm"
-                            variant="ghost"
-                            icon="arrow-uturn-left"
-                            data-test="tarik-bukti"
-                            x-on:click="$dispatch('konfirmasi', {
-                                judul: {{ \Illuminate\Support\Js::from(__('Tarik bukti bayar?')) }},
-                                pesan: {{ \Illuminate\Support\Js::from(__('Pakai ini kalau salah unggah. Kamu bisa kirim bukti baru setelahnya.')) }},
-                                tombol: {{ \Illuminate\Support\Js::from(__('Tarik bukti')) }},
-                                aksi: () => $wire.batalkanBukti(),
-                            })"
-                        >{{ __('Tarik bukti') }}</flux:button>
+                        @if ($statusSaya['menunggu'])
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
+                                    <span class="relative flex size-2"><span class="absolute inline-flex size-full rounded-full bg-sky-400 opacity-75 motion-safe:animate-ping"></span><span class="relative inline-flex size-2 rounded-full bg-sky-500"></span></span>
+                                    {{ __('Menunggu konfirmasi :nama', ['nama' => $tagihan->pembayar->nama]) }}
+                                </span>
+                                <flux:button
+                                    size="sm"
+                                    variant="ghost"
+                                    icon="arrow-uturn-left"
+                                    data-test="tarik-bukti"
+                                    x-on:click="$dispatch('konfirmasi', {
+                                        judul: {{ \Illuminate\Support\Js::from(__('Tarik bukti bayar?')) }},
+                                        pesan: {{ \Illuminate\Support\Js::from(__('Pakai ini kalau salah unggah. Kamu bisa kirim bukti baru setelahnya.')) }},
+                                        tombol: {{ \Illuminate\Support\Js::from(__('Tarik bukti')) }},
+                                        aksi: () => $wire.batalkanBukti(),
+                                    })"
+                                >{{ __('Tarik bukti') }}</flux:button>
+                            </div>
+                        @else
+                            <flux:modal.trigger name="kirim-bukti">
+                                <flux:button variant="primary" icon="arrow-up-tray" data-test="buka-kirim-bukti">{{ __('Kirim bukti bayar') }}</flux:button>
+                            </flux:modal.trigger>
+                        @endif
                     </div>
-                @else
-                    <flux:modal.trigger name="kirim-bukti">
-                        <flux:button variant="primary" icon="arrow-up-tray" data-test="buka-kirim-bukti">{{ __('Kirim bukti bayar') }}</flux:button>
-                    </flux:modal.trigger>
-                @endif
-            </div>
 
-            <div class="mt-5 border-t border-zinc-100 pt-4 dark:border-zinc-800">
-                <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ __('Transfer ke :nama', ['nama' => $tagihan->pembayar->nama]) }}</p>
-                @if ($this->rekeningPembayar === [])
-                    <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __(':nama belum mengisi info rekening. Tanyakan langsung, ya.', ['nama' => $tagihan->pembayar->nama]) }}</p>
-                @else
-                    <ul class="mt-3 grid gap-2 sm:grid-cols-2">
-                        @foreach ($this->rekeningPembayar as $urutan => $rekening)
-                            <li wire:key="rekening-{{ $urutan }}" x-data="{ tersalin: false }" class="flex items-center gap-3 rounded-xl bg-zinc-50 px-3 py-2.5 dark:bg-white/5">
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 uppercase">{{ $rekening['jenis'] }}</p>
-                                    <p class="truncate font-mono font-semibold text-zinc-900 dark:text-white">{{ $rekening['nomor'] }}</p>
-                                    @if (filled($rekening['atas_nama'] ?? null))
-                                        <p class="truncate text-xs text-zinc-600 dark:text-zinc-400">{{ __('a.n.') }} {{ $rekening['atas_nama'] }}</p>
-                                    @endif
+                    <div class="mt-5 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                        <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ __('Transfer ke :nama', ['nama' => $tagihan->pembayar->nama]) }}</p>
+                        @if ($this->rekeningPembayar === [])
+                            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __(':nama belum mengisi info rekening. Tanyakan langsung, ya.', ['nama' => $tagihan->pembayar->nama]) }}</p>
+                        @else
+                            <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                                @foreach ($this->rekeningPembayar as $urutan => $rekening)
+                                    <li wire:key="rekening-{{ $urutan }}" x-data="{ tersalin: false }" class="flex items-center gap-3 rounded-xl bg-zinc-50 px-3 py-2.5 dark:bg-white/5">
+                                        <div class="min-w-0 flex-1">
+                                            <p class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 uppercase">{{ $rekening['jenis'] }}</p>
+                                            <p class="truncate font-mono font-semibold text-zinc-900 dark:text-white">{{ $rekening['nomor'] }}</p>
+                                            @if (filled($rekening['atas_nama'] ?? null))
+                                                <p class="truncate text-xs text-zinc-600 dark:text-zinc-400">{{ __('a.n.') }} {{ $rekening['atas_nama'] }}</p>
+                                            @endif
+                                        </div>
+                                        <button type="button" x-on:click="navigator.clipboard?.writeText(@js($rekening['nomor'])); tersalin = true; setTimeout(() => tersalin = false, 1500)" class="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition hover:bg-indigo-50 dark:bg-zinc-800 dark:text-indigo-300" x-text="tersalin ? @js(__('Tersalin ✓')) : @js(__('Salin'))">{{ __('Salin') }}</button>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+                </x-kartu>
+            @elseif ($statusSaya && ! $statusSaya['pembayar'] && $statusSaya['sisa'] === 0)
+                <div class="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-4 dark:border-emerald-500/20 dark:bg-emerald-500/5">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white"><flux:icon.check variant="mini" class="size-5" /></span>
+                    <p class="font-medium text-emerald-800 dark:text-emerald-200">{{ __('Bagianmu sudah lunas. Kamu keren!') }}</p>
+                </div>
+            @endif
+
+            {{-- Nagih via WhatsApp --}}
+            @if ($this->bisaMengelola && $this->kemajuan['lunas'] < $this->kemajuan['total'])
+                <x-kartu :judul="__('Nagih tanpa canggung')" ikon="megaphone" data-tur="tagih">
+                    <div x-data="{ tersalin: false }" class="space-y-4">
+                        <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="{{ __('Gaya bahasa') }}">
+                            @foreach (\App\Actions\Urunan\PesanTagih::pilihan() as $kunci => $label)
+                                <button
+                                    type="button"
+                                    wire:click="$set('gaya', '{{ $kunci }}')"
+                                    role="radio"
+                                    aria-checked="{{ $gaya === $kunci ? 'true' : 'false' }}"
+                                    data-test="gaya-{{ $kunci }}"
+                                    @class([
+                                        'rounded-full px-3.5 py-1.5 text-sm font-semibold transition',
+                                        'bg-zinc-900 text-white shadow-sm dark:bg-white dark:text-zinc-900' => $gaya === $kunci,
+                                        'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-white/5 dark:text-zinc-300 dark:hover:bg-white/10' => $gaya !== $kunci,
+                                    ])
+                                >{{ $label }}</button>
+                            @endforeach
+                        </div>
+
+                        <div class="relative rounded-2xl rounded-tl-sm bg-[#dcf8c6] p-4 text-sm whitespace-pre-line text-zinc-900 shadow-sm dark:bg-[#005c4b] dark:text-white" data-test="pratinjau-tagih" wire:loading.class="opacity-60" wire:target="gaya">{{ $this->pesanTagih }}</div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <a href="{{ \App\Actions\Urunan\PesanTagih::linkWhatsapp($this->pesanTagih) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-95" data-test="tagih-whatsapp">
+                                <x-ikon-whatsapp class="size-4" />
+                                {{ __('Kirim ke WhatsApp') }}
+                            </a>
+                            <flux:button icon="clipboard-document" x-on:click="navigator.clipboard?.writeText({{ \Illuminate\Support\Js::from($this->pesanTagih) }}); tersalin = true; setTimeout(() => tersalin = false, 1500)">
+                                <span x-text="tersalin ? @js(__('Tersalin ✓')) : @js(__('Salin pesan'))">{{ __('Salin pesan') }}</span>
+                            </flux:button>
+                            @if ($this->bisaDiingatkan > 0)
+                                <flux:button wire:click="ingatkan" icon="bell-alert" :disabled="$tagihan->baruDiingatkan()" data-test="ingatkan">
+                                    {{ $tagihan->baruDiingatkan() ? __('Sudah diingatkan') : __('Ingatkan yang belum bayar') }}
+                                </flux:button>
+                            @endif
+                        </div>
+
+                        @if ($this->bisaDiingatkan > 0)
+                            <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('Yang belum bayar juga diingatkan otomatis :hari hari setelah tanggal tagihan, lalu seminggu sekali.', ['hari' => \App\Models\Tagihan::HARI_SEBELUM_DIINGATKAN]) }}</p>
+                        @endif
+                    </div>
+                </x-kartu>
+            @endif
+            </div>
+        @endif
+
+        <div @class(['min-w-0 space-y-6 lg:col-start-1 lg:row-start-1', 'lg:col-span-2' => ! $adaSamping])>
+            @if ($tagihan->cara_bagi === \App\Enums\CaraBagi::PerItem)
+                <x-kartu :judul="__('Rincian item')" ikon="list-bullet" :jumlah="$this->daftarItem->count()" padat>
+                    <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
+                        @foreach ($this->daftarItem as $item)
+                            <li wire:key="item-{{ $item->id }}" class="flex items-center justify-between gap-3 px-5 py-3">
+                                <div class="min-w-0">
+                                    <p class="truncate font-medium text-zinc-900 dark:text-white">{{ $item->nama }}</p>
+                                    <p class="truncate text-sm text-zinc-600 dark:text-zinc-400">{{ $item->anggota->isEmpty() ? __('Semua anggota') : $item->anggota->pluck('nama')->join(', ') }}</p>
                                 </div>
-                                <button type="button" x-on:click="navigator.clipboard?.writeText(@js($rekening['nomor'])); tersalin = true; setTimeout(() => tersalin = false, 1500)" class="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition hover:bg-indigo-50 dark:bg-zinc-800 dark:text-indigo-300" x-text="tersalin ? @js(__('Tersalin ✓')) : @js(__('Salin'))">{{ __('Salin') }}</button>
+                                <x-rupiah :jumlah="$item->harga" class="shrink-0 font-semibold text-zinc-900 tabular-nums dark:text-white" />
                             </li>
                         @endforeach
                     </ul>
-                @endif
-            </div>
-        </x-kartu>
-    @elseif ($statusSaya && ! $statusSaya['pembayar'] && $statusSaya['sisa'] === 0)
-        <div class="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-4 dark:border-emerald-500/20 dark:bg-emerald-500/5">
-            <span class="text-2xl" aria-hidden="true">🎉</span>
-            <p class="font-medium text-emerald-800 dark:text-emerald-200">{{ __('Bagianmu sudah lunas. Kamu keren!') }}</p>
-        </div>
-    @endif
+                </x-kartu>
+            @endif
 
-    {{-- Nagih via WhatsApp --}}
-    @if ($this->bisaMengelola && $this->kemajuan['lunas'] < $this->kemajuan['total'])
-        <x-kartu :judul="__('Nagih tanpa canggung')" ikon="megaphone" data-tur="tagih">
-            <div x-data="{ tersalin: false }" class="space-y-4">
-                <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="{{ __('Gaya bahasa') }}">
-                    @foreach (\App\Actions\Urunan\PesanTagih::pilihan() as $kunci => $label)
-                        <button
-                            type="button"
-                            wire:click="$set('gaya', '{{ $kunci }}')"
-                            role="radio"
-                            aria-checked="{{ $gaya === $kunci ? 'true' : 'false' }}"
-                            data-test="gaya-{{ $kunci }}"
-                            @class([
-                                'rounded-full px-3.5 py-1.5 text-sm font-semibold transition',
-                                'bg-zinc-900 text-white shadow-sm dark:bg-white dark:text-zinc-900' => $gaya === $kunci,
-                                'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-white/5 dark:text-zinc-300 dark:hover:bg-white/10' => $gaya !== $kunci,
-                            ])
-                        >{{ $label }}</button>
+            <x-kartu :judul="__('Bagian tiap orang')" ikon="users" padat data-tur="bagian-tiap-orang">
+                @unless ($this->bisaMengelola)
+                    <p class="border-b border-zinc-100 px-5 py-3 text-sm text-zinc-600 dark:text-zinc-400 dark:border-zinc-800">{{ __('Hanya :nama yang bisa menandai lunas dan mengonfirmasi bukti bayar.', ['nama' => $tagihan->pembayar->nama]) }}</p>
+                @endunless
+
+                <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
+                    @foreach ($this->statusPelunasan as $baris)
+                        @php($menunggu = $baris['menunggu'])
+
+                        <li wire:key="bagian-{{ $baris['anggota']->id }}" class="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                            <div class="relative">
+                                <x-inisial :nama="$baris['anggota']->nama" />
+                                @if ($baris['sisa'] === 0)
+                                    <span class="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-white dark:ring-zinc-900">
+                                        <flux:icon.check variant="micro" class="size-3" />
+                                    </span>
+                                @endif
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate font-medium text-zinc-900 dark:text-white">
+                                    {{ $baris['anggota']->nama }}
+                                    @if ($baris['anggota']->id === $this->anggotaSaya?->id)
+                                        <span class="text-xs font-normal text-zinc-600 dark:text-zinc-400">({{ __('kamu') }})</span>
+                                    @endif
+                                </p>
+                                <p class="text-xs text-zinc-600 sm:text-sm dark:text-zinc-400">
+                                    @if ($baris['pembayar'])
+                                        {{ __('Yang membayar dulu') }}
+                                    @elseif ($menunggu)
+                                        {{ __('Bukti terkirim, menunggu konfirmasi') }}
+                                    @elseif ($baris['sisa'] > 0 && $baris['dibayar'] > 0)
+                                        {{ __('Sisa :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['sisa'])]) }}
+                                    @elseif ($baris['sisa'] > 0)
+                                        {{ __('Belum membayar') }}
+                                    @else
+                                        {{ __('Sudah membayar') }}
+                                    @endif
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-end gap-2">
+                                <x-rupiah :jumlah="$baris['bagian']" class="font-semibold text-zinc-900 tabular-nums dark:text-white" />
+
+                                @if ($baris['sisa'] === 0)
+                                    <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{{ __('Lunas') }}</span>
+                                @elseif ($menunggu)
+                                    <span class="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">{{ __('Menunggu') }}</span>
+                                @else
+                                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">{{ __('Belum') }}</span>
+                                @endif
+
+                                @if ($this->bisaMengelola && ! $baris['pembayar'] && $baris['sisa'] > 0)
+                                    @if ($menunggu)
+                                        <flux:button :href="route('pembayaran.bukti', [$grup, $menunggu])" target="_blank" size="sm" variant="ghost" icon="photo">{{ __('Lihat bukti') }}</flux:button>
+                                        <flux:button wire:click="konfirmasi({{ $menunggu->id }})" size="sm" variant="primary" icon="check" data-test="konfirmasi-{{ $menunggu->id }}">{{ __('Konfirmasi') }}</flux:button>
+                                        <flux:button
+                                            x-on:click="$dispatch('konfirmasi', {
+                                                judul: {{ \Illuminate\Support\Js::from(__('Tolak bukti dari :nama?', ['nama' => $baris['anggota']->nama])) }},
+                                                pesan: {{ \Illuminate\Support\Js::from(__('Buktinya akan dihapus dan :nama perlu mengirim ulang.', ['nama' => $baris['anggota']->nama])) }},
+                                                tombol: {{ \Illuminate\Support\Js::from(__('Tolak')) }},
+                                                bahaya: true,
+                                                aksi: () => $wire.tolak({{ $menunggu->id }}),
+                                            })"
+                                            size="sm"
+                                            variant="danger"
+                                        >{{ __('Tolak') }}</flux:button>
+                                    @else
+                                        <flux:button
+                                            x-on:click="$dispatch('konfirmasi', {
+                                                judul: {{ \Illuminate\Support\Js::from(__('Tandai :nama lunas?', ['nama' => $baris['anggota']->nama])) }},
+                                                pesan: {{ \Illuminate\Support\Js::from(__('Pakai ini kalau :nama sudah membayar langsung, misalnya tunai.', ['nama' => $baris['anggota']->nama])) }},
+                                                tombol: {{ \Illuminate\Support\Js::from(__('Tandai lunas')) }},
+                                                aksi: () => $wire.tandaiLunas({{ $baris['anggota']->id }}),
+                                            })"
+                                            size="sm"
+                                            variant="primary"
+                                            data-test="tandai-lunas-{{ $baris['anggota']->id }}"
+                                        >{{ __('Tandai lunas') }}</flux:button>
+                                    @endif
+                                @elseif ($this->bisaMengelola && ! $baris['pembayar'] && $baris['dibayar'] > 0)
+                                    <flux:dropdown align="end">
+                                        <flux:button icon="ellipsis-vertical" size="sm" variant="subtle" aria-label="{{ __('Atur pelunasan :nama', ['nama' => $baris['anggota']->nama]) }}" data-test="atur-pelunasan-{{ $baris['anggota']->id }}" />
+                                        <flux:menu>
+                                            <flux:menu.item
+                                                icon="arrow-uturn-left"
+                                                variant="danger"
+                                                x-on:click="$dispatch('konfirmasi', {
+                                                    judul: {{ \Illuminate\Support\Js::from(__('Batalkan pelunasan :nama?', ['nama' => $baris['anggota']->nama])) }},
+                                                    pesan: {{ \Illuminate\Support\Js::from(__('Pakai ini kalau salah tandai lunas. Statusnya kembali jadi belum bayar.')) }},
+                                                    tombol: {{ \Illuminate\Support\Js::from(__('Batalkan pelunasan')) }},
+                                                    bahaya: true,
+                                                    aksi: () => $wire.batalkanPelunasan({{ $baris['anggota']->id }}),
+                                                })"
+                                            >{{ __('Batalkan pelunasan') }}</flux:menu.item>
+                                        </flux:menu>
+                                    </flux:dropdown>
+                                @endif
+                            </div>
+                        </li>
                     @endforeach
-                </div>
-
-                <div class="relative rounded-2xl rounded-tl-sm bg-[#dcf8c6] p-4 text-sm whitespace-pre-line text-zinc-900 shadow-sm dark:bg-[#005c4b] dark:text-white" data-test="pratinjau-tagih" wire:loading.class="opacity-60" wire:target="gaya">{{ $this->pesanTagih }}</div>
-
-                <div class="flex flex-wrap gap-2">
-                    <a href="{{ \App\Actions\Urunan\PesanTagih::linkWhatsapp($this->pesanTagih) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-95" data-test="tagih-whatsapp">
-                        <x-ikon-whatsapp class="size-4" />
-                        {{ __('Kirim ke WhatsApp') }}
-                    </a>
-                    <flux:button icon="clipboard-document" x-on:click="navigator.clipboard?.writeText({{ \Illuminate\Support\Js::from($this->pesanTagih) }}); tersalin = true; setTimeout(() => tersalin = false, 1500)">
-                        <span x-text="tersalin ? @js(__('Tersalin ✓')) : @js(__('Salin pesan'))">{{ __('Salin pesan') }}</span>
-                    </flux:button>
-                    @if ($this->bisaDiingatkan > 0)
-                        <flux:button wire:click="ingatkan" icon="bell-alert" :disabled="$tagihan->baruDiingatkan()" data-test="ingatkan">
-                            {{ $tagihan->baruDiingatkan() ? __('Sudah diingatkan') : __('Ingatkan yang belum bayar') }}
-                        </flux:button>
-                    @endif
-                </div>
-
-                @if ($this->bisaDiingatkan > 0)
-                    <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('Yang belum bayar juga diingatkan otomatis :hari hari setelah tanggal tagihan, lalu seminggu sekali.', ['hari' => \App\Models\Tagihan::HARI_SEBELUM_DIINGATKAN]) }}</p>
-                @endif
-            </div>
-        </x-kartu>
-    @endif
-
-    @if ($tagihan->cara_bagi === \App\Enums\CaraBagi::PerItem)
-        <x-kartu :judul="__('Rincian item')" ikon="list-bullet" :jumlah="$this->daftarItem->count()" padat>
-            <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
-                @foreach ($this->daftarItem as $item)
-                    <li wire:key="item-{{ $item->id }}" class="flex items-center justify-between gap-3 px-5 py-3">
-                        <div class="min-w-0">
-                            <p class="truncate font-medium text-zinc-900 dark:text-white">{{ $item->nama }}</p>
-                            <p class="truncate text-sm text-zinc-600 dark:text-zinc-400">{{ $item->anggota->isEmpty() ? __('Semua anggota') : $item->anggota->pluck('nama')->join(', ') }}</p>
-                        </div>
-                        <x-rupiah :jumlah="$item->harga" class="shrink-0 font-semibold text-zinc-900 tabular-nums dark:text-white" />
-                    </li>
-                @endforeach
-            </ul>
-        </x-kartu>
-    @endif
-
-    <x-kartu :judul="__('Bagian tiap orang')" ikon="users" padat data-tur="bagian-tiap-orang">
-        @unless ($this->bisaMengelola)
-            <p class="border-b border-zinc-100 px-5 py-3 text-sm text-zinc-600 dark:text-zinc-400 dark:border-zinc-800">{{ __('Hanya :nama yang bisa menandai lunas dan mengonfirmasi bukti bayar.', ['nama' => $tagihan->pembayar->nama]) }}</p>
-        @endunless
-
-        <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
-            @foreach ($this->statusPelunasan as $baris)
-                @php($menunggu = $baris['menunggu'])
-
-                <li wire:key="bagian-{{ $baris['anggota']->id }}" class="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                    <div class="relative">
-                        <x-inisial :nama="$baris['anggota']->nama" />
-                        @if ($baris['sisa'] === 0)
-                            <span class="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-white dark:ring-zinc-900">
-                                <flux:icon.check variant="micro" class="size-3" />
-                            </span>
-                        @endif
-                    </div>
-
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate font-medium text-zinc-900 dark:text-white">
-                            {{ $baris['anggota']->nama }}
-                            @if ($baris['anggota']->id === $this->anggotaSaya?->id)
-                                <span class="text-xs font-normal text-zinc-600 dark:text-zinc-400">({{ __('kamu') }})</span>
-                            @endif
-                        </p>
-                        <p class="text-xs text-zinc-600 sm:text-sm dark:text-zinc-400">
-                            @if ($baris['pembayar'])
-                                {{ __('Yang membayar dulu') }}
-                            @elseif ($menunggu)
-                                {{ __('Bukti terkirim, menunggu konfirmasi') }}
-                            @elseif ($baris['sisa'] > 0 && $baris['dibayar'] > 0)
-                                {{ __('Sisa :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['sisa'])]) }}
-                            @elseif ($baris['sisa'] > 0)
-                                {{ __('Belum membayar') }}
-                            @else
-                                {{ __('Sudah membayar') }}
-                            @endif
-                        </p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-end gap-2">
-                        <x-rupiah :jumlah="$baris['bagian']" class="font-semibold text-zinc-900 tabular-nums dark:text-white" />
-
-                        @if ($baris['sisa'] === 0)
-                            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{{ __('Lunas') }}</span>
-                        @elseif ($menunggu)
-                            <span class="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">{{ __('Menunggu') }}</span>
-                        @else
-                            <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">{{ __('Belum') }}</span>
-                        @endif
-
-                        @if ($this->bisaMengelola && ! $baris['pembayar'] && $baris['sisa'] > 0)
-                            @if ($menunggu)
-                                <flux:button :href="route('pembayaran.bukti', [$grup, $menunggu])" target="_blank" size="sm" variant="ghost" icon="photo">{{ __('Lihat bukti') }}</flux:button>
-                                <flux:button wire:click="konfirmasi({{ $menunggu->id }})" size="sm" variant="primary" icon="check" data-test="konfirmasi-{{ $menunggu->id }}">{{ __('Konfirmasi') }}</flux:button>
-                                <flux:button
-                                    x-on:click="$dispatch('konfirmasi', {
-                                        judul: {{ \Illuminate\Support\Js::from(__('Tolak bukti dari :nama?', ['nama' => $baris['anggota']->nama])) }},
-                                        pesan: {{ \Illuminate\Support\Js::from(__('Buktinya akan dihapus dan :nama perlu mengirim ulang.', ['nama' => $baris['anggota']->nama])) }},
-                                        tombol: {{ \Illuminate\Support\Js::from(__('Tolak')) }},
-                                        bahaya: true,
-                                        aksi: () => $wire.tolak({{ $menunggu->id }}),
-                                    })"
-                                    size="sm"
-                                    variant="danger"
-                                >{{ __('Tolak') }}</flux:button>
-                            @else
-                                <flux:button
-                                    x-on:click="$dispatch('konfirmasi', {
-                                        judul: {{ \Illuminate\Support\Js::from(__('Tandai :nama lunas?', ['nama' => $baris['anggota']->nama])) }},
-                                        pesan: {{ \Illuminate\Support\Js::from(__('Pakai ini kalau :nama sudah membayar langsung, misalnya tunai.', ['nama' => $baris['anggota']->nama])) }},
-                                        tombol: {{ \Illuminate\Support\Js::from(__('Tandai lunas')) }},
-                                        aksi: () => $wire.tandaiLunas({{ $baris['anggota']->id }}),
-                                    })"
-                                    size="sm"
-                                    variant="primary"
-                                    data-test="tandai-lunas-{{ $baris['anggota']->id }}"
-                                >{{ __('Tandai lunas') }}</flux:button>
-                            @endif
-                        @elseif ($this->bisaMengelola && ! $baris['pembayar'] && $baris['dibayar'] > 0)
-                            <flux:dropdown align="end">
-                                <flux:button icon="ellipsis-vertical" size="sm" variant="subtle" aria-label="{{ __('Atur pelunasan :nama', ['nama' => $baris['anggota']->nama]) }}" data-test="atur-pelunasan-{{ $baris['anggota']->id }}" />
-                                <flux:menu>
-                                    <flux:menu.item
-                                        icon="arrow-uturn-left"
-                                        variant="danger"
-                                        x-on:click="$dispatch('konfirmasi', {
-                                            judul: {{ \Illuminate\Support\Js::from(__('Batalkan pelunasan :nama?', ['nama' => $baris['anggota']->nama])) }},
-                                            pesan: {{ \Illuminate\Support\Js::from(__('Pakai ini kalau salah tandai lunas. Statusnya kembali jadi belum bayar.')) }},
-                                            tombol: {{ \Illuminate\Support\Js::from(__('Batalkan pelunasan')) }},
-                                            bahaya: true,
-                                            aksi: () => $wire.batalkanPelunasan({{ $baris['anggota']->id }}),
-                                        })"
-                                    >{{ __('Batalkan pelunasan') }}</flux:menu.item>
-                                </flux:menu>
-                            </flux:dropdown>
-                        @endif
-                    </div>
-                </li>
-            @endforeach
-        </ul>
-    </x-kartu>
+                </ul>
+            </x-kartu>
+        </div>
+    </div>
 
     <flux:modal name="kirim-bukti" focusable class="w-full max-w-lg">
         <form wire:submit="kirimBukti" class="space-y-6">

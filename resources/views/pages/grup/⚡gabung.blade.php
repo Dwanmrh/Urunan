@@ -99,7 +99,7 @@ new #[Title('Gabung grup')] class extends Component {
                 @endforeach
             </flux:radio.group>
 
-            <flux:button variant="primary" type="submit" class="w-full" data-test="gabung-grup">{{ __('Gabung sekarang') }} 🚀</flux:button>
+            <flux:button variant="primary" type="submit" class="w-full" icon:trailing="arrow-right" data-test="gabung-grup">{{ __('Gabung sekarang') }}</flux:button>
         </form>
     </div>
 </section>

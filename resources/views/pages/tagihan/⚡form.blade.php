@@ -340,7 +340,7 @@ new #[Title('Tagihan')] class extends Component {
     }
 }; ?>
 
-<section class="w-full max-w-3xl">
+<section class="w-full">
     <x-tur nama="form-tagihan" :langkah="[
         ['elemen' => '[data-tur=pembayar]', 'judul' => __('Siapa yang membayar dulu?'), 'isi' => __('Pilih orang yang menalangi. Dia yang nanti menerima uang dan mengonfirmasi bukti bayar.')],
         ['elemen' => '[data-tur=cara-bagi]', 'judul' => __('Bagi rata atau per item'), 'isi' => __('Bagi rata untuk tagihan sama besar. Per item kalau tiap orang pesan berbeda, item bersama dibagi ke yang ikut menanggung.')],
@@ -362,7 +362,7 @@ new #[Title('Tagihan')] class extends Component {
         @endif
     @endif
 
-    <form wire:submit="simpan" class="grid gap-6 lg:grid-cols-[1fr_18rem] lg:items-start">
+    <form wire:submit="simpan" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div class="min-w-0 space-y-6">
         <x-kartu :judul="__('Detail')" ikon="pencil-square">
         <div class="space-y-6">
@@ -512,7 +512,7 @@ new #[Title('Tagihan')] class extends Component {
             <x-kartu :judul="__('Bagian tiap orang')" ikon="calculator" padat data-tur="perkiraan">
                 @if ($this->perkiraanBagian === [])
                     <div class="flex flex-col items-center px-5 py-8 text-center">
-                        <span class="text-3xl" aria-hidden="true">🧮</span>
+                        <span class="mx-auto flex size-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><flux:icon.calculator class="size-5" /></span>
                         <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Isi nominal untuk melihat bagian tiap orang.') }}</p>
                     </div>
                 @else

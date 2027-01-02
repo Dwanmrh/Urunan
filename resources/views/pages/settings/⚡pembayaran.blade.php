@@ -205,7 +205,7 @@ new #[Title('Info pembayaran')] class extends Component {
                 </div>
             @empty
                 <div class="rounded-2xl border border-dashed border-zinc-300 px-6 py-10 text-center dark:border-zinc-700">
-                    <span class="text-4xl" aria-hidden="true">💳</span>
+                    <span class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><flux:icon.credit-card class="size-6" /></span>
                     <p class="mt-3 font-medium text-zinc-900 dark:text-white">{{ __('Belum ada rekening') }}</p>
                     <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Tambahkan supaya teman nggak perlu nanya "transfer ke mana?" lagi.') }}</p>
                 </div>

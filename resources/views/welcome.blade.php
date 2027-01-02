@@ -154,8 +154,10 @@
                 </div>
             </section>
 
-            {{-- Cara kerja --}}
-            <section id="cara-kerja" class="scroll-mt-20 border-y border-zinc-200/70 bg-zinc-50/70 py-20 dark:border-white/5 dark:bg-white/[0.02]">
+            {{-- Cara kerja: tiap langkah dibuka dengan cuplikan tampilan aplikasi, baru penjelasan singkat. Tanpa garis pemisah supaya menyambung dengan bagian lain. --}}
+            <section id="cara-kerja" class="relative scroll-mt-20 py-20">
+                <div aria-hidden="true" class="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-80 w-[48rem] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500/10 blur-3xl"></div>
+
                 <div class="mx-auto max-w-6xl px-5 sm:px-8">
                     <div class="max-w-2xl">
                         <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400">{{ __('Cara kerja') }}</p>
@@ -164,61 +166,189 @@
 
                     <ol class="mt-12 grid gap-6 md:grid-cols-3">
                         @foreach ([
-                            ['ikon' => 'user-group', 'judul' => __('Buat grup'), 'isi' => __('Satu grup untuk satu acara atau lingkaran teman. Bagikan link undangan ke grup WhatsApp.')],
-                            ['ikon' => 'receipt-percent', 'judul' => __('Catat tagihan'), 'isi' => __('Yang menalangi mencatat total atau rincian item. Bagian tiap orang langsung dihitung.')],
-                            ['ikon' => 'check-badge', 'judul' => __('Bayar dan konfirmasi'), 'isi' => __('Teman transfer lalu kirim bukti. Yang menalangi tinggal konfirmasi, statusnya jadi lunas.')],
+                            ['judul' => __('Buat grup'), 'isi' => __('Satu grup untuk satu acara atau lingkaran teman. Bagikan link undangan ke grup WhatsApp.')],
+                            ['judul' => __('Catat tagihan'), 'isi' => __('Yang menalangi mencatat total atau rincian item. Bagian tiap orang langsung dihitung.')],
+                            ['judul' => __('Bayar dan konfirmasi'), 'isi' => __('Teman transfer lalu kirim bukti. Yang menalangi tinggal konfirmasi, statusnya jadi lunas.')],
                         ] as $urutan => $langkah)
                             <li
                                 x-data="{ tampil: false }"
                                 x-intersect.once="tampil = true"
                                 :class="tampil ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
                                 style="transition-delay: {{ $urutan * 120 }}ms"
-                                class="relative rounded-2xl border border-zinc-200 bg-white p-6 transition duration-700 dark:border-white/10 dark:bg-zinc-900"
+                                class="flex min-w-0 flex-col rounded-3xl border border-zinc-200 bg-white p-3 transition duration-700 dark:border-white/10 dark:bg-zinc-900"
                             >
-                                <div class="flex items-center gap-3">
-                                    <span class="flex size-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
-                                        <flux:icon :icon="$langkah['ikon']" class="size-5" />
-                                    </span>
-                                    <span class="text-sm font-semibold text-zinc-500 dark:text-zinc-400">0{{ $urutan + 1 }}</span>
+                                {{-- Cuplikan tampilan --}}
+                                <div aria-hidden="true" class="flex h-48 flex-col justify-center rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-950/60">
+                                    @if ($urutan === 0)
+                                        <div class="rounded-2xl bg-linear-to-br from-indigo-600 to-violet-600 p-4 text-white shadow-lg shadow-indigo-600/20">
+                                            <div class="flex items-center gap-3">
+                                                <span class="flex size-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25"><flux:icon.home class="size-5" /></span>
+                                                <div>
+                                                    <p class="text-sm font-semibold">Kos Melati</p>
+                                                    <p class="text-xs text-white/80">{{ __(':jumlah anggota', ['jumlah' => 5]) }}</p>
+                                                </div>
+                                            </div>
+                                            <div class="mt-3 flex -space-x-2">
+                                                @foreach (['S' => 'bg-pink-400', 'R' => 'bg-sky-400', 'D' => 'bg-amber-400', 'A' => 'bg-emerald-400'] as $huruf => $warna)
+                                                    <span class="flex size-7 items-center justify-center rounded-full text-xs font-semibold text-white ring-2 ring-indigo-600 {{ $warna }}">{{ $huruf }}</span>
+                                                @endforeach
+                                                <span class="flex size-7 items-center justify-center rounded-full bg-white/20 text-xs font-semibold ring-2 ring-indigo-600">+1</span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs shadow-sm dark:bg-zinc-800">
+                                            <flux:icon.link variant="micro" class="size-3.5 shrink-0 text-indigo-500" />
+                                            <span class="min-w-0 truncate text-zinc-600 dark:text-zinc-300">udunan.dwanmrh.id/gabung/…</span>
+                                            <span class="ms-auto shrink-0 font-semibold text-indigo-600 dark:text-indigo-300">{{ __('Salin') }}</span>
+                                        </div>
+                                    @elseif ($urutan === 1)
+                                        <div class="rounded-2xl bg-white p-4 text-sm shadow-sm dark:bg-zinc-800">
+                                            @foreach ([['Nasi goreng', '25.000'], ['Es teh', '5.000'], ['Sate ayam', '30.000']] as [$item, $harga])
+                                                <div class="flex justify-between py-1 text-zinc-600 dark:text-zinc-300"><span>{{ $item }}</span><span class="tabular-nums">Rp {{ $harga }}</span></div>
+                                            @endforeach
+                                            <div class="mt-2 flex items-center justify-between border-t border-dashed border-zinc-200 pt-2 dark:border-white/10">
+                                                <span class="font-semibold text-zinc-950 dark:text-white">{{ __('Bagian tiap orang') }}</span>
+                                                <span class="rounded-lg bg-indigo-600 px-2 py-0.5 font-bold text-white tabular-nums">Rp 20.000</span>
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="space-y-2">
+                                            @foreach ([['Salsa', __('Lunas'), 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', 'bg-pink-400'], ['Raka', __('Menunggu'), 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300', 'bg-sky-400'], ['Dimas', __('Belum'), 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', 'bg-amber-400']] as [$nama, $status, $warnaStatus, $warnaAvatar])
+                                                <div class="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2 shadow-sm dark:bg-zinc-800">
+                                                    <span class="flex size-7 items-center justify-center rounded-full text-xs font-semibold text-white {{ $warnaAvatar }}">{{ $nama[0] }}</span>
+                                                    <span class="flex-1 text-sm font-medium text-zinc-900 dark:text-white">{{ $nama }}</span>
+                                                    <span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $warnaStatus }}">{{ $status }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
-                                <h3 class="mt-5 text-lg font-semibold text-zinc-950 dark:text-white">{{ $langkah['judul'] }}</h3>
-                                <p class="mt-2 text-sm leading-relaxed">{{ $langkah['isi'] }}</p>
+
+                                <div class="px-3 pt-5 pb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="flex size-6 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">{{ $urutan + 1 }}</span>
+                                        <h3 class="text-lg font-semibold text-zinc-950 dark:text-white">{{ $langkah['judul'] }}</h3>
+                                    </div>
+                                    <p class="mt-2 text-sm leading-relaxed">{{ $langkah['isi'] }}</p>
+                                </div>
                             </li>
                         @endforeach
                     </ol>
                 </div>
             </section>
 
-            {{-- Fitur --}}
+            {{-- Fitur: susunan bento, fitur utama diberi cuplikan tampilan --}}
             <section id="fitur" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8">
                 <div class="max-w-2xl">
                     <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400">{{ __('Fitur') }}</p>
                     <h2 class="mt-2 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-white">{{ __('Dibuat untuk patungan sehari-hari.') }}</h2>
                 </div>
 
-                <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ([
-                        ['ikon' => 'calculator', 'judul' => __('Bagi rata atau per item'), 'isi' => __('Yang pesan daging bayar daging, yang ikut semua bayar bagian bersama.')],
-                        ['ikon' => 'photo', 'judul' => __('Bukti bayar tercatat'), 'isi' => __('Kirim foto bukti transfer, yang menalangi tinggal konfirmasi.')],
-                        ['ikon' => 'link', 'judul' => __('Satu link untuk grup'), 'isi' => __('Bagikan link undangan ke grup WhatsApp, teman tinggal bergabung.')],
-                        ['ikon' => 'arrows-right-left', 'judul' => __('Siapa bayar ke siapa'), 'isi' => __('Udunan meringkas utang semua anggota jadi transfer sesedikit mungkin.')],
-                        ['ikon' => 'bell-alert', 'judul' => __('Notifikasi'), 'isi' => __('Kabar tagihan baru, bukti bayar masuk, dan konfirmasi pembayaran muncul di aplikasi dan Telegram.')],
-                        ['ikon' => 'language', 'judul' => __('Dua bahasa'), 'isi' => __('Ganti tampilan ke Bahasa Indonesia atau English kapan saja.')],
-                    ] as $urutan => $fitur)
-                        <div
-                            x-data="{ tampil: false }"
-                            x-intersect.once="tampil = true"
-                            :class="tampil ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
-                            style="transition-delay: {{ ($urutan % 3) * 100 }}ms"
-                            class="group rounded-2xl border border-zinc-200 p-6 transition duration-700 hover:-translate-y-1 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-500/5 dark:border-white/10 dark:hover:border-indigo-400/40"
-                        >
-                            <span class="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition group-hover:bg-indigo-600 group-hover:text-white dark:bg-indigo-400/10 dark:text-indigo-300">
-                                <flux:icon :icon="$fitur['ikon']" class="size-5" />
-                            </span>
-                            <h3 class="mt-4 font-semibold text-zinc-950 dark:text-white">{{ $fitur['judul'] }}</h3>
-                            <p class="mt-1.5 text-sm leading-relaxed">{{ $fitur['isi'] }}</p>
+                @php($kartuFitur = 'group flex flex-col rounded-3xl border border-zinc-200 bg-white p-6 transition duration-700 hover:-translate-y-1 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-500/5 dark:border-white/10 dark:bg-zinc-900 dark:hover:border-indigo-400/40')
+                @php($ikonFitur = 'flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition group-hover:bg-indigo-600 group-hover:text-white dark:bg-indigo-400/10 dark:text-indigo-300')
+
+                <div class="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {{-- Bagi per item --}}
+                    <div x-data="{ tampil: false }" x-intersect.once="tampil = true" :class="tampil ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'" class="{{ $kartuFitur }} lg:col-span-2">
+                        <div aria-hidden="true" class="mb-6 grid grid-cols-3 gap-2 rounded-2xl bg-zinc-50 p-3 sm:p-4 dark:bg-zinc-950/60">
+                            @foreach ([['Steak', '85.000', ['S']], ['Pasta', '60.000', ['R', 'D']], [__('Minuman'), '45.000', ['S', 'R', 'D']]] as [$item, $harga, $orang])
+                                <div class="min-w-0 rounded-xl bg-white p-2.5 shadow-sm sm:p-3 dark:bg-zinc-800">
+                                    <p class="truncate text-sm font-semibold text-zinc-950 dark:text-white">{{ $item }}</p>
+                                    <p class="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">Rp {{ $harga }}</p>
+                                    <div class="mt-2 flex -space-x-1.5">
+                                        @foreach ($orang as $huruf)
+                                            <span @class(['flex size-6 items-center justify-center rounded-full text-[10px] font-semibold text-white ring-2 ring-white dark:ring-zinc-800', 'bg-pink-400' => $huruf === 'S', 'bg-sky-400' => $huruf === 'R', 'bg-amber-400' => $huruf === 'D'])>{{ $huruf }}</span>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
-                    @endforeach
+                        <span class="{{ $ikonFitur }}"><flux:icon.calculator class="size-5" /></span>
+                        <h3 class="mt-4 font-semibold text-zinc-950 dark:text-white">{{ __('Bagi rata atau per item') }}</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed">{{ __('Yang pesan daging bayar daging, yang ikut semua bayar bagian bersama.') }}</p>
+                    </div>
+
+                    {{-- Bukti bayar --}}
+                    <div x-data="{ tampil: false }" x-intersect.once="tampil = true" :class="tampil ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'" style="transition-delay: 100ms" class="{{ $kartuFitur }}">
+                        <div aria-hidden="true" class="mb-6 flex items-center gap-3 rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-950/60">
+                            <span class="flex h-14 w-11 shrink-0 items-center justify-center rounded-lg bg-linear-to-b from-zinc-200 to-zinc-300 dark:from-zinc-700 dark:to-zinc-800"><flux:icon.photo variant="mini" class="size-5 text-zinc-500 dark:text-zinc-400" /></span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-semibold text-zinc-950 dark:text-white">{{ __(':nama mengirim bukti', ['nama' => 'Raka']) }}</p>
+                                <span class="mt-1 inline-flex rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white">{{ __('Konfirmasi') }}</span>
+                            </div>
+                        </div>
+                        <span class="{{ $ikonFitur }}"><flux:icon.photo class="size-5" /></span>
+                        <h3 class="mt-4 font-semibold text-zinc-950 dark:text-white">{{ __('Bukti bayar tercatat') }}</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed">{{ __('Kirim foto bukti transfer, yang menalangi tinggal konfirmasi.') }}</p>
+                    </div>
+
+                    {{-- Satu link --}}
+                    <div x-data="{ tampil: false }" x-intersect.once="tampil = true" :class="tampil ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'" class="{{ $kartuFitur }}">
+                        <div aria-hidden="true" class="mb-6 rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-950/60">
+                            <div class="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs shadow-sm dark:bg-zinc-800">
+                                <flux:icon.link variant="micro" class="size-3.5 shrink-0 text-indigo-500" />
+                                <span class="min-w-0 truncate text-zinc-600 dark:text-zinc-300">udunan.dwanmrh.id/gabung/…</span>
+                            </div>
+                            <div class="mt-2 flex items-center gap-2 rounded-xl bg-[#25D366] px-3 py-2.5 text-xs font-semibold text-white"><x-ikon-whatsapp class="size-4" />{{ __('Kirim ke WhatsApp') }}</div>
+                        </div>
+                        <span class="{{ $ikonFitur }}"><flux:icon.link class="size-5" /></span>
+                        <h3 class="mt-4 font-semibold text-zinc-950 dark:text-white">{{ __('Satu link untuk grup') }}</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed">{{ __('Bagikan link undangan ke grup WhatsApp, teman tinggal bergabung.') }}</p>
+                    </div>
+
+                    {{-- Siapa bayar ke siapa --}}
+                    <div x-data="{ tampil: false }" x-intersect.once="tampil = true" :class="tampil ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'" style="transition-delay: 100ms" class="{{ $kartuFitur }} lg:col-span-2">
+                        <div aria-hidden="true" class="mb-6 grid gap-2 rounded-2xl bg-zinc-50 p-4 sm:grid-cols-2 dark:bg-zinc-950/60">
+                            @foreach ([['R', 'bg-sky-400', 'S', 'bg-pink-400', '55.000'], ['D', 'bg-amber-400', 'S', 'bg-pink-400', '40.000']] as [$dari, $warnaDari, $ke, $warnaKe, $jumlah])
+                                <div class="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 shadow-sm dark:bg-zinc-800">
+                                    <span class="flex size-7 items-center justify-center rounded-full text-xs font-semibold text-white {{ $warnaDari }}">{{ $dari }}</span>
+                                    <flux:icon.arrow-long-right variant="mini" class="size-4 text-indigo-500" />
+                                    <span class="flex size-7 items-center justify-center rounded-full text-xs font-semibold text-white {{ $warnaKe }}">{{ $ke }}</span>
+                                    <span class="ms-auto text-sm font-semibold text-zinc-950 tabular-nums dark:text-white">Rp {{ $jumlah }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                        <span class="{{ $ikonFitur }}"><flux:icon.arrows-right-left class="size-5" /></span>
+                        <h3 class="mt-4 font-semibold text-zinc-950 dark:text-white">{{ __('Siapa bayar ke siapa') }}</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed">{{ __('Udunan meringkas utang semua anggota jadi transfer sesedikit mungkin.') }}</p>
+                    </div>
+
+                    {{-- Nagih lewat WhatsApp --}}
+                    <div x-data="{ tampil: false }" x-intersect.once="tampil = true" :class="tampil ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'" class="{{ $kartuFitur }}">
+                        <div aria-hidden="true" class="mb-6 rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-950/60">
+                            <p class="w-fit max-w-full rounded-2xl rounded-tl-sm bg-[#dcf8c6] px-3 py-2 text-sm text-zinc-900 shadow-sm dark:bg-[#005c4b] dark:text-white">{{ __('Halo semua, yang belum bayar makan malam tinggal Raka dan Dimas ya.') }}</p>
+                        </div>
+                        <span class="{{ $ikonFitur }}"><flux:icon.megaphone class="size-5" /></span>
+                        <h3 class="mt-4 font-semibold text-zinc-950 dark:text-white">{{ __('Nagih tanpa canggung') }}</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed">{{ __('Pilih gaya bahasa, rekap tagihan langsung siap dikirim ke grup WhatsApp.') }}</p>
+                    </div>
+
+                    {{-- Notifikasi --}}
+                    <div x-data="{ tampil: false }" x-intersect.once="tampil = true" :class="tampil ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'" style="transition-delay: 100ms" class="{{ $kartuFitur }}">
+                        <div aria-hidden="true" class="mb-6 rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-950/60">
+                            @foreach ([['check-circle', 'text-emerald-500', __('Bukti bayar dikonfirmasi')], ['receipt-percent', 'text-indigo-500', __('Tagihan baru')]] as [$ikonNotif, $warnaNotif, $teksNotif])
+                                <div class="mt-2 flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-medium text-zinc-800 shadow-sm first:mt-0 dark:bg-zinc-800 dark:text-zinc-200">
+                                    <flux:icon :icon="$ikonNotif" variant="micro" class="size-4 shrink-0 {{ $warnaNotif }}" />
+                                    <span class="truncate">{{ $teksNotif }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                        <span class="{{ $ikonFitur }}"><flux:icon.bell-alert class="size-5" /></span>
+                        <h3 class="mt-4 font-semibold text-zinc-950 dark:text-white">{{ __('Notifikasi') }}</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed">{{ __('Kabar tagihan baru, bukti bayar masuk, dan konfirmasi pembayaran muncul di aplikasi dan Telegram.') }}</p>
+                    </div>
+
+                    {{-- Dua bahasa --}}
+                    <div x-data="{ tampil: false }" x-intersect.once="tampil = true" :class="tampil ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'" style="transition-delay: 200ms" class="{{ $kartuFitur }}">
+                        <div aria-hidden="true" class="mb-6 flex items-center justify-center rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-950/60">
+                            <div class="flex rounded-full bg-white p-1 text-sm font-semibold shadow-sm dark:bg-zinc-800">
+                                <span class="rounded-full bg-indigo-600 px-4 py-1.5 text-white">ID</span>
+                                <span class="px-4 py-1.5 text-zinc-600 dark:text-zinc-300">EN</span>
+                            </div>
+                        </div>
+                        <span class="{{ $ikonFitur }}"><flux:icon.language class="size-5" /></span>
+                        <h3 class="mt-4 font-semibold text-zinc-950 dark:text-white">{{ __('Dua bahasa') }}</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed">{{ __('Ganti tampilan ke Bahasa Indonesia atau English kapan saja.') }}</p>
+                    </div>
                 </div>
             </section>
 
@@ -226,7 +356,7 @@
             <section id="tanya-jawab" class="mx-auto max-w-3xl scroll-mt-20 px-5 pb-20 sm:px-8">
                 <h2 class="text-center text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">{{ __('Tanya jawab') }}</h2>
 
-                <div x-data="{ buka: 0 }" class="mt-10 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 dark:divide-white/10 dark:border-white/10">
+                <div x-data="{ buka: 0 }" class="mt-10 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-zinc-900">
                     @foreach ([
                         [__('Apakah Udunan gratis?'), __('Ya, gratis dan tanpa iklan.')],
                         [__('Apakah uangnya lewat Udunan?'), __('Tidak. Udunan hanya mencatat dan menghitung. Transfer tetap langsung ke rekening atau dompet digital teman yang menalangi.')],
@@ -267,7 +397,7 @@
             </section>
         </main>
 
-        <footer class="border-t border-zinc-200/70 dark:border-white/5">
+        <footer>
             <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm sm:flex-row sm:px-8">
                 <p>&copy; {{ now()->year }} {{ config('app.name') }}. {{ __('Patungan tanpa ribet') }}.</p>
                 <a href="{{ route('privasi') }}" class="font-medium underline-offset-4 transition hover:text-zinc-950 hover:underline dark:hover:text-white">{{ __('Kebijakan Privasi') }}</a>

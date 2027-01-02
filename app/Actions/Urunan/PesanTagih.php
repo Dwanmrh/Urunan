@@ -19,9 +19,9 @@ class PesanTagih
     public static function pilihan(): array
     {
         return [
-            'sopan' => __('Sopan 🙏'),
-            'santai' => __('Santai 😎'),
-            'kocak' => __('Kocak 🤪'),
+            'sopan' => __('Sopan'),
+            'santai' => __('Santai'),
+            'kocak' => __('Kocak'),
         ];
     }
 

@@ -84,7 +84,7 @@ new #[Title('Notifikasi')] class extends Component {
     }
 }; ?>
 
-<section class="w-full max-w-2xl" wire:poll.30s>
+<section class="w-full max-w-4xl" wire:poll.30s>
     <x-tur nama="notifikasi" :langkah="[
         ['judul' => __('Kotak notifikasi'), 'isi' => __('Semua kabar soal tagihan dan bukti bayar terkumpul di sini. Ketuk notifikasi untuk membuka tagihannya.')],
         ['judul' => __('Mau kabar lewat Telegram?'), 'isi' => __('Hubungkan Telegram di Pengaturan supaya notifikasi juga masuk ke HP-mu.')],
@@ -116,7 +116,7 @@ new #[Title('Notifikasi')] class extends Component {
 
     @if ($this->daftar->isEmpty())
         <div class="rounded-3xl border border-dashed border-zinc-300 px-6 py-14 text-center dark:border-zinc-700">
-            <span class="text-5xl" aria-hidden="true">🔔</span>
+            <span class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><flux:icon.bell class="size-7" /></span>
             <p class="mt-4 font-semibold text-zinc-900 dark:text-white">{{ __('Masih sepi di sini') }}</p>
             <p class="mx-auto mt-1 max-w-sm text-sm text-zinc-600 dark:text-zinc-400">{{ __('Belum ada notifikasi. Kabar soal tagihan dan bukti bayar akan muncul di sini.') }}</p>
         </div>

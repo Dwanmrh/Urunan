@@ -111,10 +111,10 @@ new #[Title('Grup patungan')] class extends Component {
 
     @if ($this->daftarGrup->isEmpty())
         <div class="rounded-3xl border border-dashed border-zinc-300 px-6 py-14 text-center dark:border-zinc-700">
-            <div class="mx-auto flex w-fit gap-2 text-4xl" aria-hidden="true">
-                <span class="motion-safe:animate-bounce">🍜</span>
-                <span class="motion-safe:animate-bounce [animation-delay:150ms]">🏠</span>
-                <span class="motion-safe:animate-bounce [animation-delay:300ms]">✈️</span>
+            <div class="mx-auto flex w-fit gap-3" aria-hidden="true">
+                @foreach ([['cake', 'bg-pink-50 text-pink-600 dark:bg-pink-500/10 dark:text-pink-300', ''], ['home', 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300', '[animation-delay:150ms]'], ['paper-airplane', 'bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300', '[animation-delay:300ms]']] as [$ikon, $warna, $jeda])
+                    <span class="flex size-12 items-center justify-center rounded-2xl motion-safe:animate-bounce {{ $warna }} {{ $jeda }}"><flux:icon :icon="$ikon" class="size-6" /></span>
+                @endforeach
             </div>
             <h2 class="mt-5 text-xl font-semibold text-zinc-900 dark:text-white">{{ __('Belum ada grup') }}</h2>
             <p class="mx-auto mt-2 max-w-md text-sm text-zinc-600 dark:text-zinc-400">{{ __('Bikin grup pertamamu, lalu kirim link undangannya ke grup WhatsApp. Kalau temanmu sudah kirim link, cukup buka link itu.') }}</p>
@@ -159,7 +159,7 @@ new #[Title('Grup patungan')] class extends Component {
                             @elseif ($baris['saldo'] > 0)
                                 <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{{ __('Ditunggu :jumlah', ['jumlah' => \App\Actions\Urunan\FormatRupiah::rp($baris['saldo'])]) }}</span>
                             @else
-                                <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ __('Semua lunas') }} ✨</span>
+                                <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"><flux:icon.check-circle variant="micro" class="-ms-0.5 me-0.5 inline size-3.5 align-[-2px]" />{{ __('Semua lunas') }}</span>
                             @endif
                         </div>
                     </div>
