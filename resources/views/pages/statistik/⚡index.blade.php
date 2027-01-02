@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Urunan\KenaliBot;
 use App\Enums\StatusPembayaran;
 use App\Models\Grup;
 use App\Models\Pembayaran;
@@ -16,18 +17,21 @@ use Livewire\Component;
 
 new #[Title('Statistik')] class extends Component {
     /**
-     * Pengunjung dan pengguna yang aktif dalam 5 menit terakhir, dihitung dari tabel sessions.
+     * Pengunjung dan pengguna yang aktif dalam 5 menit terakhir, dihitung dari tabel sessions tanpa bot.
      *
      * @return array{pengunjung: int, pengguna: int}
      */
     #[Computed]
     public function online(): array
     {
-        $batas = now()->subMinutes(5)->getTimestamp();
+        $sesi = DB::table('sessions')
+            ->where('last_activity', '>=', now()->subMinutes(5)->getTimestamp())
+            ->get(['user_id', 'user_agent'])
+            ->reject(fn (object $sesi): bool => KenaliBot::cek($sesi->user_agent));
 
         return [
-            'pengunjung' => DB::table('sessions')->where('last_activity', '>=', $batas)->count(),
-            'pengguna' => DB::table('sessions')->where('last_activity', '>=', $batas)->whereNotNull('user_id')->distinct()->count('user_id'),
+            'pengunjung' => $sesi->count(),
+            'pengguna' => $sesi->pluck('user_id')->filter()->unique()->count(),
         ];
     }
 
@@ -62,7 +66,7 @@ new #[Title('Statistik')] class extends Component {
     }
 
     /**
-     * Pengunjung unik per hari selama 14 hari terakhir.
+     * Jumlah kunjungan per hari selama 14 hari terakhir. Orang yang datang di dua hari dihitung dua kunjungan.
      *
      * @return list<array{label: string, jumlah: int}>
      */
@@ -179,7 +183,7 @@ new #[Title('Statistik')] class extends Component {
     {{-- Hari ini --}}
     <section class="grid gap-4 sm:grid-cols-3">
         @foreach ([
-            ['label' => __('Pengunjung unik hari ini'), 'nilai' => $this->hariIni['pengunjung'], 'ikon' => 'eye', 'warna' => 'bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300'],
+            ['label' => __('Kunjungan hari ini'), 'nilai' => $this->hariIni['pengunjung'], 'ikon' => 'eye', 'warna' => 'bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300'],
             ['label' => __('Pengguna aktif hari ini'), 'nilai' => $this->hariIni['penggunaAktif'], 'ikon' => 'bolt', 'warna' => 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'],
             ['label' => __('Pendaftar baru hari ini'), 'nilai' => $this->hariIni['pendaftarBaru'], 'ikon' => 'user-plus', 'warna' => 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300'],
         ] as $urutan => $kartu)
@@ -198,12 +202,12 @@ new #[Title('Statistik')] class extends Component {
     <div class="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div class="min-w-0 space-y-6">
             {{-- Grafik --}}
-            <x-kartu :judul="__('Pengunjung unik 14 hari terakhir')" ikon="chart-bar">
+            <x-kartu :judul="__('Kunjungan harian, 14 hari terakhir')" ikon="chart-bar">
                 <x-slot:aksi>
                     <span class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('Total') }} <span class="font-semibold text-zinc-900 dark:text-white">{{ $angka($total14) }}</span></span>
                 </x-slot:aksi>
 
-                <div role="img" aria-label="{{ __('Grafik pengunjung unik per hari selama 14 hari terakhir') }}" class="flex h-52 items-end gap-1.5 sm:gap-2">
+                <div role="img" aria-label="{{ __('Grafik kunjungan per hari selama 14 hari terakhir') }}" class="flex h-52 items-end gap-1.5 sm:gap-2">
                     @foreach ($this->grafik as $urutan => $hari)
                         <div class="group relative flex h-full flex-1 flex-col items-center justify-end gap-1.5" wire:key="grafik-{{ $hari['label'] }}">
                             <span class="pointer-events-none absolute -top-1 z-10 -translate-y-full rounded-lg bg-zinc-900 px-2 py-1 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow transition group-hover:opacity-100 dark:bg-white dark:text-zinc-900">{{ $hari['label'] }} · {{ $hari['jumlah'] }}</span>
@@ -291,7 +295,7 @@ new #[Title('Statistik')] class extends Component {
                             <x-emoji-grup :grup="$grup" ukuran="sm" />
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">{{ $grup->nama }}</p>
-                                <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ __(':orang orang, :tagihan tagihan', ['orang' => $grup->anggota_count, 'tagihan' => $grup->tagihan_count]) }}</p>
+                                <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ trans_choice(':jumlah orang', $grup->anggota_count, ['jumlah' => $grup->anggota_count]) }}, {{ trans_choice(':jumlah tagihan', $grup->tagihan_count, ['jumlah' => $grup->tagihan_count]) }}</p>
                             </div>
                         </li>
                     @empty

@@ -142,7 +142,7 @@ new #[Title('Grup patungan')] class extends Component {
                         <span class="relative z-10 -mt-7 flex size-14 items-center justify-center rounded-2xl bg-white text-3xl shadow-md ring-4 ring-white transition group-hover:scale-110 group-hover:-rotate-6 dark:bg-zinc-800 dark:ring-zinc-900" aria-hidden="true">{{ $grup->emoji }}</span>
 
                         <h3 class="mt-3 truncate text-lg font-semibold text-zinc-900 dark:text-white">{{ $grup->nama }}</h3>
-                        <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __(':orang orang, :tagihan tagihan', ['orang' => $grup->anggota_count, 'tagihan' => $grup->tagihan_count]) }}</p>
+                        <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ trans_choice(':jumlah orang', $grup->anggota_count, ['jumlah' => $grup->anggota_count]) }}, {{ trans_choice(':jumlah tagihan', $grup->tagihan_count, ['jumlah' => $grup->tagihan_count]) }}</p>
 
                         <div class="mt-4 flex items-center justify-between gap-3">
                             <div class="flex -space-x-2">

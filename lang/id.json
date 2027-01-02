@@ -116,5 +116,8 @@
     "or, enter the code manually": "atau, masukkan kodenya manual",
     "Pengingat dikirim ke :jumlah orang.": "Pengingat dikirim ke :jumlah orang.",
     ":jumlah notifikasi dihapus.": ":jumlah notifikasi dihapus.",
-    ":jumlah anggota": ":jumlah anggota"
+    ":jumlah anggota": ":jumlah anggota",
+    ":jumlah orang": ":jumlah orang",
+    ":jumlah tagihan": ":jumlah tagihan",
+    ":lunas dari :total orang lunas": ":lunas dari :total orang lunas"
 }

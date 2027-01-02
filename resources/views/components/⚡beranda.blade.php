@@ -159,7 +159,7 @@ new class extends Component {
                         <span class="flex size-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25"><flux:icon.home class="size-5" /></span>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-semibold">{{ __('Kos bulan ini') }}</p>
-                            <p class="text-xs text-white/80">{{ __(':jumlah anggota', ['jumlah' => 4]) }}</p>
+                            <p class="text-xs text-white/80">{{ trans_choice(':jumlah anggota', 4, ['jumlah' => 4]) }}</p>
                         </div>
                         <div class="flex -space-x-2">
                             @foreach (['S' => 'bg-pink-400', 'R' => 'bg-sky-400', 'D' => 'bg-amber-400'] as $huruf => $warna)

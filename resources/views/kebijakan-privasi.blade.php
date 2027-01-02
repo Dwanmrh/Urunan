@@ -71,7 +71,7 @@
                         </li>
                         <li>
                             <strong class="text-zinc-950 dark:text-white">Statistik kunjungan.</strong>
-                            Kami menghitung kunjungan unik per hari memakai kode acak yang diturunkan dari ID sesi,
+                            Kami menghitung kunjungan per hari memakai kode acak yang diturunkan dari ID sesi,
                             ditambah ID akunmu bila kamu sedang masuk. Alamat IP tidak disimpan di tabel statistik ini.
                         </li>
                     </ul>

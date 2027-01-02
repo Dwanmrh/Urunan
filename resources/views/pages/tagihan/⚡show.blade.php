@@ -410,7 +410,7 @@ new #[Title('Detail tagihan')] class extends Component {
 
             <div class="mt-6">
                 <div class="flex items-center justify-between text-sm">
-                    <span class="font-medium">{{ __(':lunas dari :total orang lunas', ['lunas' => $this->kemajuan['lunas'], 'total' => $this->kemajuan['total']]) }}</span>
+                    <span class="font-medium">{{ trans_choice(':lunas dari :total orang lunas', $this->kemajuan['total'], ['lunas' => $this->kemajuan['lunas'], 'total' => $this->kemajuan['total']]) }}</span>
                     <span class="font-semibold tabular-nums">{{ $this->kemajuan['persen'] }}%</span>
                 </div>
                 <div class="mt-2 h-2.5 overflow-hidden rounded-full {{ $grup->warna->bilah()['jalur'] }}">

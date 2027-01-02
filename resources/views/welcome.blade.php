@@ -185,7 +185,7 @@
                                                 <span class="flex size-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25"><flux:icon.home class="size-5" /></span>
                                                 <div>
                                                     <p class="text-sm font-semibold">Kos Melati</p>
-                                                    <p class="text-xs text-white/80">{{ __(':jumlah anggota', ['jumlah' => 5]) }}</p>
+                                                    <p class="text-xs text-white/80">{{ trans_choice(':jumlah anggota', 5, ['jumlah' => 5]) }}</p>
                                                 </div>
                                             </div>
                                             <div class="mt-3 flex -space-x-2">
